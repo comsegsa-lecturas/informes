@@ -59,6 +59,8 @@ const TABLEROS = [
     url: 'https://comsegsa-lecturas.github.io/reportes/', categoria: 'formularios', icono: '📲', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app lectores reporte error lectura negativa erronea anomalia github', abrir: 'pestana' },
   { nombre: 'App ASST · Evaluación de Seguridad', descripcion: 'App instalable donde lectores y supervisores llenan el ASST diario antes de iniciar la jornada. Guarda en la misma base del formulario. Compártala con el personal de campo.',
     url: 'https://comsegsa-lecturas.github.io/asst/', categoria: 'formularios', icono: '🦺', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app asst evaluacion seguridad sitios trabajo riesgo lectores github', abrir: 'pestana' },
+  { nombre: 'App Check List de Moto y EPP', descripcion: 'App instalable donde los lectores llenan el Check List de moto y EPP antes de salir a ruta, con GPS. Guarda en la misma base del formulario. Compártala con el personal de campo.',
+    url: 'https://comsegsa-lecturas.github.io/checklist/', categoria: 'formularios', icono: '🏍️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'app check list checklist moto epp inspeccion lectores github gps', abrir: 'pestana' },
 
   /* ---------- SEGURIDAD ---------- */
   { nombre: 'Seguridad Operativa', descripcion: 'Check List de moto y EPP, ASST (evaluación de riesgo), cumplimiento por lector y pendientes del día.',
