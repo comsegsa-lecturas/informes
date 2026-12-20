@@ -123,6 +123,39 @@
     main{padding:0 12px}.grid{grid-template-columns:1fr}.hero{padding:14px 16px}.hero h2{font-size:18px}
     .vbar{flex-wrap:wrap;gap:8px;padding:8px 10px}.vbar img{display:none}.vbar b{font-size:13px;flex-basis:100%;order:-1}.vbar select{flex:1;min-width:0}
   }
+  /* Inicio con cuadros grandes (solo celular) */
+  .ini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .ini-tile{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:16px;text-align:left;border:1px solid var(--line);border-top:5px solid var(--c);min-height:118px;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(12,31,107,.07)}
+  .ini-tile:active{transform:scale(.97)}
+  .ini-tile .i{font-size:30px;line-height:1}
+  .ini-tile b{font-size:15.5px;color:var(--navy)}
+  .ini-tile small{font-size:12px;color:var(--muted);line-height:1.35}
+  .ini-tile .cnt{align-self:flex-start;background:var(--cs);color:var(--c);font-weight:800;font-size:11.5px;border-radius:999px;padding:2px 9px}
+  .ini-lector{display:flex;align-items:center;gap:14px;background:#fff;border:2px dashed #14307F;border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--text);margin-top:16px}
+  .ini-lector .i{font-size:30px}.ini-lector b{color:var(--navy);display:block}.ini-lector small{color:var(--muted);font-size:12.5px}
+  .ini-tit{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:20px 4px 0;font-weight:700}
+  #volverInicio{display:none;margin-top:14px;background:#fff;color:var(--navy);border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;font-family:inherit;position:relative;z-index:1}
+  @media(max-width:700px){ body.movil .nav{display:none} body.movil.completo .nav{display:flex} body.movil #volverInicio{display:inline-flex} }
+  /* Pantalla de inicio (igual al lanzador original) */
+  #inicio{display:none}
+  body.en-inicio header, body.en-inicio main, body.en-inicio footer#pie{display:none}
+  body.en-inicio #inicio{display:block}
+  .ln-head{background:linear-gradient(135deg,#001F6E,#0B2F8F);color:#fff;padding:26px 20px 30px;text-align:center;border-bottom:5px solid #E60000}
+  .ln-head img{width:76px;height:76px;border-radius:14px;background:#fff;padding:5px}
+  .ln-head h1{font-size:21px;margin:12px 0 4px;line-height:1.25;font-weight:800}
+  .ln-head p{margin:0;opacity:.82;font-size:13.5px}
+  .ln-main{max-width:620px;margin:0 auto;padding:18px 16px 30px}
+  .ln-principal{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#E60000;color:#fff;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgba(230,0,0,.25);margin-bottom:18px;font-family:inherit;cursor:pointer}
+  .ln-h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:#5B6478;margin:18px 4px 10px;font-weight:700}
+  .ln-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ln-tile{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:14px;padding:16px;text-align:left;color:#191919;border:1px solid #DDE2EC;border-top:4px solid var(--c);min-height:108px;font-family:inherit;cursor:pointer}
+  .ln-tile:active{transform:scale(.97)}
+  .ln-tile .ln-ic{font-size:28px;line-height:1}
+  .ln-tile b{font-size:15.5px;color:#001F6E}
+  .ln-tile small{font-size:12px;color:#5B6478;line-height:1.35}
+  .ln-lector{display:flex;align-items:center;gap:14px;background:#fff;border:2px dashed #0B2F8F;border-radius:14px;padding:14px 16px;text-decoration:none;color:#191919}
+  .ln-lector .ln-ic{font-size:30px}.ln-lector b{color:#001F6E;font-size:15px;display:block}.ln-lector small{color:#5B6478;font-size:12.5px}
+  .ln-pie{text-align:center;font-size:12px;color:#5B6478;margin-top:26px}
   #instalar{display:none;align-items:center;gap:12px;background:#fff;border:2px solid #14307F;border-radius:14px;padding:12px 14px;margin:14px 0 0}
   #instalar div{flex:1;font-size:13.5px}
   #instalar button{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:800;font-size:14px;font-family:inherit}
@@ -138,8 +171,10 @@
   </div>
   <div class="saludo" id="saludo"></div>
   <nav class="nav" id="nav"></nav>
+  <button type="button" id="volverInicio">← Inicio</button>
 </header>
 
+<div id="inicio"></div>
 <main>
   <div class="barra">
     <input id="buscar" placeholder="🔍  Buscar tablero en esta página (alcohol, EPP, checklist…)">
@@ -170,7 +205,7 @@ const COLORES = { azul: ['#0C1F6B', '#E8EDFB'], rojo: ['#E2231A', '#FDECEA'], ve
 // Tipo de enlace y forma de abrirlo
 function tipoDe(u) {
   u = String(u || '').toLowerCase();
-  if (u.includes('script.google.com') || u.includes('enlace_exec')) return ['Tablero', '📊'];
+  if (u.includes('script.google.com') || u.includes('enlace_exec') || u.includes('github.io/informes/')) return ['Tablero', '📊'];
   if (u.includes('organigrama')) return ['Documento', '📄'];
   if (u.includes('jotform')) return ['Formulario JotForm', '📝'];
   if (u.includes('docs.google.com/forms') || u.includes('forms.gle')) return ['Formulario Google', '📝'];
@@ -191,7 +226,9 @@ const T = DATOS.tableros.map((t, i) => {
   return Object.assign({ i }, t, { pag: String(t.categoria || '').toLowerCase(), listo, tipo, modo, visor: listo ? urlVisor(t.url) : '' });
 });
 const PAGS = DATOS.paginas.slice();
-let pag = PAGS.some(p => p.id === DATOS.pagina) ? DATOS.pagina : PAGS[0].id;
+const MOVIL = window.matchMedia('(max-width: 700px)').matches;
+if (MOVIL) document.body.classList.add('movil');
+let pag = PAGS.some(p => p.id === DATOS.pagina) ? DATOS.pagina : (MOVIL ? 'inicio' : PAGS[0].id);
 tit.textContent = DATOS.portal.titulo; sub.textContent = DATOS.portal.subtitulo; pie.textContent = DATOS.portal.pie;
 
 function reloj() {
@@ -208,10 +245,11 @@ buscar.oninput = pintar;
 vsel.innerHTML = PAGS.map(p => `<optgroup label="${esc(p.nombre)}">` + T.filter(t => t.listo && t.modo === 'portal' && t.pag === p.id).map(t => `<option value="${t.i}">${esc(t.icono || '')} ${esc(t.nombre)}</option>`).join('') + '</optgroup>').join('');
 
 // Cada página tiene su propio enlace (?pagina=...) y funciona el botón "atrás"
-window.addEventListener('popstate', () => { const p = new URLSearchParams(location.search).get('pagina') || PAGS[0].id; if (p !== pag) irA(p, false); });
+window.addEventListener('popstate', () => { const p = new URLSearchParams(location.search).get('pagina') || (MOVIL ? 'inicio' : PAGS[0].id); if (p !== pag) irA(p, false); });
+volverInicio.onclick = () => { if (history.state && history.state.pagina) history.back(); else irA('inicio', true); };
 function irA(id, registrar) {
   pag = id; buscar.value = ''; pintar(); window.scrollTo(0, 0);
-  if (registrar) history.pushState({ pagina: id }, '', '?pagina=' + encodeURIComponent(id));
+  if (registrar) history.pushState({ pagina: id }, '', id === 'inicio' ? location.pathname : '?pagina=' + encodeURIComponent(id));
 }
 function tarjeta(t) {
     const [c, cs] = COLORES[t.color] || COLORES.azul;
@@ -242,7 +280,37 @@ function organigrama(O) {
   </div></div>`;
 }
 
+const INICIO = {
+  formularios: ['Formularios', '#6A4CE2', 'JotForm y formularios operativos'],
+  seguridad:   ['Seguridad', '#0B2F8F', 'Check List, ASST, alcohol, caminatas y EPP'],
+  operativa:   ['Operativa', '#1E9E55', 'Itinerarios, autoproductores, calendario'],
+  calidad:     ['Calidad', '#E60000', 'Anomalías y errores de lectura'],
+  archivos:    ['Archivos de Apoyo', '#F47230', 'Bases de datos en Google Sheets'],
+  estructura:  ['Estructura', '#0B2F8F', 'Organigrama por región y centro']
+};
+function pintarInicio() {
+  document.body.classList.add('en-inicio');
+  document.body.classList.remove('completo');
+  document.title = DATOS.portal.titulo;
+  const logo = document.querySelector('.logo img').src;
+  inicio.innerHTML = `<div class="ln-head"><img src="${logo}" alt="COMSEGSA"><h1>Seguimientos Operativos<br>y de Seguridad</h1><p>${esc(DATOS.portal.subtitulo)}</p></div>
+    <div class="ln-main">
+      <div id="instalarIni" style="display:none"></div>
+      <button class="ln-principal" onclick="portalCompleto()">🏠 Abrir portal completo</button>
+      <div class="ln-h2">Ir directo a</div>
+      <div class="ln-grid">${PAGS.map(p => { const x = INICIO[p.id] || [p.nombre, '#0B2F8F', p.descripcion || ''];
+        return `<button class="ln-tile" style="--c:${x[1]}" onclick="irA('${esc(p.id)}', true)"><span class="ln-ic">${esc(p.icono || '📊')}</span><b>${esc(x[0])}</b><small>${esc(x[2])}</small></button>`; }).join('')}</div>
+      <div class="ln-h2">App de los lectores</div>
+      <a class="ln-lector" href="https://comsegsa-lecturas.github.io/reportes/" target="_blank" rel="noopener"><span class="ln-ic">📲</span><span><b>Reporte de Error de Lectura</b><small>Formulario donde los lectores reportan sus errores con foto y GPS</small></span></a>
+      <div class="ln-pie">${esc(DATOS.portal.pie)}</div>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+function portalCompleto() { document.body.classList.add('completo'); irA(PAGS[0].id, true); document.body.classList.add('completo'); }
 function pintar() {
+  if (pag === 'inicio') { pintarInicio(); return; }
+  document.body.classList.remove('en-inicio');
+  if (!document.body.classList.contains('completo') && !MOVIL) document.body.classList.add('completo');
   nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === pag));
   const P = PAGS.find(p => p.id === pag), [c, cs] = COLORES[P.color] || COLORES.azul;
   document.title = P.nombre + ' · ' + DATOS.portal.titulo;
