@@ -63,6 +63,8 @@ const TABLEROS = [
     url: 'https://comsegsa-lecturas.github.io/checklist/', categoria: 'formularios', icono: '🏍️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'app check list checklist moto epp inspeccion lectores github gps', abrir: 'pestana' },
 
   /* ---------- SEGURIDAD ---------- */
+  { nombre: 'App de Supervisores · Check List y ASST', descripcion: 'App para supervisores y coordinadores: quién ya llenó hoy el Check List y el ASST, quién tiene pendientes y quién reportó alertas, por oficina. Con PIN.',
+    url: 'https://comsegsa-lecturas.github.io/supervisor/', categoria: 'seguridad', icono: '📋', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app supervisores pendientes cumplimiento diario checklist asst whatsapp github', abrir: 'pestana' },
   { nombre: 'Seguridad Operativa', descripcion: 'Check List de moto y EPP, ASST (evaluación de riesgo), cumplimiento por lector y pendientes del día.',
     url: 'https://comsegsa-lecturas.github.io/informes/seguridad/', categoria: 'seguridad', icono: '🏍️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'checklist moto asst riesgo pendientes' },
   { nombre: 'Pruebas de Alcohol y Caminatas', descripcion: 'Cobertura por trabajador, pruebas de alcohol, caminatas de seguridad, EPP solicitado y desempeño de auditores.',
