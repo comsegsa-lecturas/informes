@@ -6,19 +6,75 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#001F6E",
-  "theme_color": "#001F6E",
+  "background_color": "#0C1F6B",
+  "theme_color": "#0C1F6B",
   "lang": "es-GT",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Formularios", "url": "./?ir=formularios", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Seguridad", "url": "./?ir=seguridad", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Operativa", "url": "./?ir=operativa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Calidad", "url": "./?ir=calidad", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Formularios",
+      "url": "./?pagina=formularios",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Seguridad",
+      "url": "./?pagina=seguridad",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Operativa",
+      "url": "./?pagina=operativa",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Calidad",
+      "url": "./?pagina=calidad",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
