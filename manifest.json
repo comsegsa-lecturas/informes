@@ -1,0 +1,24 @@
+{
+  "name": "Seguimientos Operativos y de Seguridad · COMSEGSA",
+  "short_name": "Seguimientos",
+  "description": "Acceso directo al portal de tableros, formularios y archivos de COMSEGSA Lecturas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#001F6E",
+  "theme_color": "#001F6E",
+  "lang": "es-GT",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Formularios", "url": "./?ir=formularios", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Seguridad", "url": "./?ir=seguridad", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Operativa", "url": "./?ir=operativa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Calidad", "url": "./?ir=calidad", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
