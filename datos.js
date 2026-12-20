@@ -57,10 +57,12 @@ const TABLEROS = [
     url: 'https://docs.google.com/forms/d/e/1FAIpQLScmqdMHd1FxMyIGSy-dKIUtWLZ5Dk2XNbXwRQun1gj4T42s4w/viewform', categoria: 'formularios', icono: '👷', color: 'morado', etiquetas: 'google forms supervisores' },
   { nombre: 'App Reporte de Error de Lectura', descripcion: 'App instalable donde los lectores reportan sus errores de lectura (negativa, errónea o anomalía) con foto y GPS. Compártala con los lectores.',
     url: 'https://comsegsa-lecturas.github.io/reportes/', categoria: 'formularios', icono: '📲', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app lectores reporte error lectura negativa erronea anomalia github', abrir: 'pestana' },
+  { nombre: 'App ASST · Evaluación de Seguridad', descripcion: 'App instalable donde lectores y supervisores llenan el ASST diario antes de iniciar la jornada. Guarda en la misma base del formulario. Compártala con el personal de campo.',
+    url: 'https://comsegsa-lecturas.github.io/asst/', categoria: 'formularios', icono: '🦺', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app asst evaluacion seguridad sitios trabajo riesgo lectores github', abrir: 'pestana' },
 
   /* ---------- SEGURIDAD ---------- */
   { nombre: 'Seguridad Operativa', descripcion: 'Check List de moto y EPP, ASST (evaluación de riesgo), cumplimiento por lector y pendientes del día.',
-    url: 'https://script.google.com/macros/s/AKfycbyABOEOeaoSb-KeHmd8nXc25gE3F8-70DKtv8pbjH3dQDpz7xaOyiMyphhUoBSf2nSCkA/exec', categoria: 'seguridad', icono: '🏍️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'checklist moto asst riesgo pendientes' },
+    url: 'https://comsegsa-lecturas.github.io/informes/seguridad/', categoria: 'seguridad', icono: '🏍️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'checklist moto asst riesgo pendientes' },
   { nombre: 'Pruebas de Alcohol y Caminatas', descripcion: 'Cobertura por trabajador, pruebas de alcohol, caminatas de seguridad, EPP solicitado y desempeño de auditores.',
     url: 'https://script.google.com/macros/s/AKfycbzIF_SROIjv-r57ghIzC2BWXhDT6kQxMbQzY_2lIbMDCSA0VXqLYBS8c82z8HIRwUFseQ/exec', categoria: 'seguridad', icono: '🧪', color: 'verde', responsable: 'Jefatura de Operaciones', etiquetas: 'alcoholemia caminatas auditores cobertura' },
   { nombre: 'Control de Vida Útil de EPP', descripcion: 'Solicitudes, entregas y vencimientos de equipo de protección personal por colaborador.',

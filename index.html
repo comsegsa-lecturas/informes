@@ -300,8 +300,9 @@ function pintarInicio() {
       <div class="ln-h2">Ir directo a</div>
       <div class="ln-grid">${PAGS.map(p => { const x = INICIO[p.id] || [p.nombre, '#0B2F8F', p.descripcion || ''];
         return `<button class="ln-tile" style="--c:${x[1]}" onclick="irA('${esc(p.id)}', true)"><span class="ln-ic">${esc(p.icono || '📊')}</span><b>${esc(x[0])}</b><small>${esc(x[2])}</small></button>`; }).join('')}</div>
-      <div class="ln-h2">App de los lectores</div>
+      <div class="ln-h2">Apps de los lectores</div>
       <a class="ln-lector" href="https://comsegsa-lecturas.github.io/reportes/" target="_blank" rel="noopener"><span class="ln-ic">📲</span><span><b>Reporte de Error de Lectura</b><small>Formulario donde los lectores reportan sus errores con foto y GPS</small></span></a>
+      <a class="ln-lector" style="margin-top:10px" href="https://comsegsa-lecturas.github.io/asst/" target="_blank" rel="noopener"><span class="ln-ic">🦺</span><span><b>ASST · Evaluación de Seguridad</b><small>Evaluación diaria antes de iniciar la jornada</small></span></a>
       <div class="ln-pie">${esc(DATOS.portal.pie)}</div>
     </div>`;
   window.scrollTo(0, 0);
