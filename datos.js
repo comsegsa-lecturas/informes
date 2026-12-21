@@ -55,6 +55,8 @@ const TABLEROS = [
     url: 'https://form.jotform.com/251985624392063', categoria: 'formularios', icono: '🦺', color: 'rojo', etiquetas: 'jotform epp lectores' },
   { nombre: 'Supervisión en Campo', descripcion: 'Formulario de Google para registrar la supervisión en campo.',
     url: 'https://docs.google.com/forms/d/e/1FAIpQLScmqdMHd1FxMyIGSy-dKIUtWLZ5Dk2XNbXwRQun1gj4T42s4w/viewform', categoria: 'formularios', icono: '👷', color: 'morado', etiquetas: 'google forms supervisores' },
+  { nombre: 'Portal del Lector · Apps y Formaciones', descripcion: 'Un solo acceso para los lectores: su día de hoy, Check List, Análisis de Seguridad, Reporte de Error y Formaciones con evaluación. Compártalo con el personal de campo.',
+    url: 'https://comsegsa-lecturas.github.io/lectores/', categoria: 'formularios', icono: '👷', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'portal lector formaciones capacitacion evaluacion apps github', abrir: 'pestana' },
   { nombre: 'App Reporte de Error de Lectura', descripcion: 'App instalable donde los lectores reportan sus errores de lectura (negativa, errónea o anomalía) con foto y GPS. Compártala con los lectores.',
     url: 'https://comsegsa-lecturas.github.io/reportes/', categoria: 'formularios', icono: '📲', color: 'rojo', responsable: 'Jefatura de Operaciones', etiquetas: 'app lectores reporte error lectura negativa erronea anomalia github', abrir: 'pestana' },
   { nombre: 'App ASST · Evaluación de Seguridad', descripcion: 'App instalable donde lectores y supervisores llenan el ASST diario antes de iniciar la jornada. Guarda en la misma base del formulario. Compártala con el personal de campo.',
