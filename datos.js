@@ -22,8 +22,10 @@ const PAGINAS = [
     descripcion: 'Check List de moto, ASST, pruebas de alcohol, caminatas de seguridad y control de EPP del personal de campo.' },
   { id: 'operativa', nombre: 'Operativa', icono: '📈', color: 'verde',
     descripcion: 'Tableros de la operación de lectura: calendario, efectividad, tiempos, tracking y autoproductores.' },
-  { id: 'calidad', nombre: 'Calidad', icono: '📍', color: 'rojo',
+  { id: 'calidad', nombre: 'Calidad', icono: '🎖️', color: 'rojo',
     descripcion: 'Seguimiento de anomalías, evidencias y calidad de la lectura reportada a ENERGUATE.' },
+  { id: 'planificacion', nombre: 'Planificación', icono: '🗓️', color: 'morado',
+    descripcion: 'Cronograma de actividades de los supervisores (asigna el coordinador) y app Validación en Campo para cumplirlas.' },
   { id: 'archivos', nombre: 'Archivos de Apoyo', icono: '🗂️', color: 'naranja',
     descripcion: 'Bases de datos de información operativa y de seguridad (Google Sheets).' },
   { id: 'estructura', nombre: 'Estructura Organizacional', icono: '🏢', color: 'azul',
@@ -83,13 +85,11 @@ const TABLEROS = [
     url: 'https://datastudio.google.com/u/0/reporting/956263f0-f50f-476d-b84e-66d40a6ad8b4/page/p_rp23cj9m7d', categoria: 'seguridad', icono: '🧪', color: 'azul', etiquetas: 'looker alcoholemia' },
 
   { nombre: 'Cronograma de Supervisores', descripcion: 'Tablero para coordinadores: asigna a cada supervisor pruebas de alcohol y caminatas por lector, puntos de encuentro, autoproductores y validaciones de medidores (Excel), y ve si se cumplieron. Se cruza solo con lo ingresado. Con PIN por coordinador.',
-    url: 'https://comsegsa-lecturas.github.io/validacion/cronograma.html', categoria: 'seguridad', icono: '🗓️', color: 'morado', responsable: 'Jefatura de Operaciones', etiquetas: 'cronograma supervisores asignacion actividades alcohol caminatas puntos encuentro autoproductores validacion campo coordinadores', abrir: 'pestana' },
+    url: 'https://comsegsa-lecturas.github.io/validacion/cronograma.html', categoria: 'planificacion', icono: '🗓️', color: 'morado', responsable: 'Jefatura de Operaciones', etiquetas: 'cronograma supervisores asignacion actividades alcohol caminatas puntos encuentro autoproductores validacion campo coordinadores', abrir: 'pestana' },
   { nombre: 'App Validación en Campo', descripcion: 'App de los supervisores: su agenda de actividades asignadas, mapa con ruta en Google Maps a cada medidor y registro de la validación con fotos y GPS (funciona sin señal). Compártala con los supervisores.',
-    url: 'https://comsegsa-lecturas.github.io/validacion/', categoria: 'seguridad', icono: '📍', color: 'verde', responsable: 'Jefatura de Operaciones', etiquetas: 'app supervisores validacion campo medidores nis agenda mapa github', abrir: 'pestana' },
+    url: 'https://comsegsa-lecturas.github.io/validacion/', categoria: 'planificacion', icono: '⚡', color: 'verde', responsable: 'Jefatura de Operaciones', etiquetas: 'app supervisores validacion campo medidores nis agenda mapa github', abrir: 'pestana' },
 
   /* ---------- OPERATIVA ---------- */
-  { nombre: 'Cronograma · Validaciones en campo y autoproductores', descripcion: 'Validaciones de medidores y autoproductores asignados a cada supervisor (carga de Excel), con su avance y evidencias. Es el mismo tablero del Cronograma de Supervisores.',
-    url: 'https://comsegsa-lecturas.github.io/validacion/cronograma.html', categoria: 'operativa', icono: '📍', color: 'verde', responsable: 'Jefatura de Operaciones', etiquetas: 'validacion campo medidores autoproductores supervisores excel cronograma', abrir: 'pestana' },
   { nombre: 'Tiempos de Lectura de Itinerarios ZC·ZO', descripcion: 'Inicio de labores, horas laboradas, tiempo por lectura, calendario iSGL y desempeño por oficina y lector, comparado con el mes anterior.',
     url: 'https://script.google.com/macros/s/AKfycbxkBIqJsdPNBHpRCAbTAzhMUpblcT_cIaD3YYeUKk8rmq0qEh5-r9xV7h--LeW_21I_/exec', categoria: 'operativa', icono: '⏱️', color: 'azul', responsable: 'Jefatura de Operaciones', etiquetas: 'itinerarios tiempos lectura inicio labores jornada isgl lectores' },
   { nombre: 'Ingreso de Autoproductores ZC·ZO', descripcion: 'Fecha prevista vs. fecha de ingreso, cumplimiento por región, oficina, lector e itinerario, calendario y hora de ingreso, pendientes y galería de fotografías.',
