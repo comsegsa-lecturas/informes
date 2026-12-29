@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C1F6B">
+<title>Seguimientos de Campo - COMSEGSA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{--navy:#0C1F6B;--red:#E2231A;--green:#0E8A4F;--amber:#E08A00;--orange:#F05A00;--bg:#F2F4F8;--text:#1B2333;--muted:#6B7385;--line:#E3E7EF;--purple:#6D3FC0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  header{background:var(--navy);color:#fff;padding:14px 26px;border-bottom:4px solid var(--red);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .marca{display:flex;align-items:center;gap:14px}.logo{background:#fff;border-radius:10px;padding:4px;line-height:0}.logo img{height:54px;width:54px;border-radius:6px}
+  header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}
+  .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-size:12.5px}
+  nav.tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 22px;display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:15}
+  nav.tabs button{border:0;background:none;padding:14px 16px;font:inherit;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+  nav.tabs button.on{color:var(--navy);border-bottom-color:var(--red)}
+  main{padding:18px 26px 40px;max-width:1560px;margin:0 auto}
+  .card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(12,31,107,.08);padding:16px 18px;margin-bottom:16px}
+  .card h3{margin:0 0 10px;font-size:15px;color:var(--navy);font-weight:700}
+  .nota{font-size:12px;color:var(--muted);font-weight:500}
+  .filtros{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .filtros>div{min-width:150px}
+  label.lb{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--navy);margin:0 0 5px;letter-spacing:.4px}
+  input,select{padding:9px 10px;border:1px solid #CBD2DF;border-radius:8px;font-family:inherit;font-size:13.5px;background:#fff;width:100%}
+  .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .btn-red{background:var(--red);color:#fff}.btn-navy{background:var(--navy);color:#fff}.btn-light{background:#EEF1F7;color:var(--navy)}.btn-verde{background:var(--green);color:#fff}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(12,31,107,.08);border-left:5px solid var(--navy)}
+  .kpi[data-k]{cursor:pointer}.kpi[data-k]:hover{box-shadow:0 3px 10px rgba(12,31,107,.15)}
+  .kpi .t{font-size:12px;color:var(--muted);font-weight:600}.kpi .v{font-size:26px;font-weight:800;margin-top:3px;color:var(--navy)}.kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .kpi.verde{border-left-color:var(--green)}.kpi.verde .v{color:var(--green)}.kpi.rojo{border-left-color:var(--red)}.kpi.rojo .v{color:var(--red)}
+  .kpi.ambar{border-left-color:var(--amber)}.kpi.ambar .v{color:var(--amber)}.kpi.morado{border-left-color:var(--purple)}.kpi.morado .v{color:var(--purple)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  @media(max-width:1050px){.g2,.g3{grid-template-columns:1fr}}
+  .g2>*,.g3>*{min-width:0}
+  .graf{position:relative;height:320px}.graf.alto{height:430px}
+  .tabla-wrap{overflow:auto;max-height:560px;border-radius:10px;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{position:sticky;top:0;background:var(--navy);color:#fff;padding:8px 9px;font-weight:600;white-space:nowrap;z-index:1;text-align:center}
+  tbody td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  tbody td.l{text-align:left;white-space:normal;min-width:120px}
+  tbody tr:nth-child(even){background:#FAFBFD} tbody tr.clic{cursor:pointer} tbody tr.clic:hover{background:#EEF3FF}
+  tr.sub td{background:#E8EDFB!important;font-weight:800;color:var(--navy)}
+  .tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .t-v{background:#E6F5EC;color:#0B6B3D}.t-r{background:#FDECEA;color:#B3150F}.t-a{background:#FFF3DC;color:#8A5600}.t-o{background:#FFE6D6;color:#A33D00}.t-g{background:#EEF1F7;color:#4B5568}.t-n{background:#E8EDFB;color:var(--navy)}
+  .cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.cab h3{margin:0}
+  .seg{display:inline-flex;background:#EEF1F7;border-radius:8px;padding:3px;flex-wrap:wrap}.seg button{border:0;background:none;padding:6px 11px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .mapa{height:440px;border-radius:12px;overflow:hidden;background:#E6E8EE}
+  .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .foto{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.15s}.foto:hover{box-shadow:0 4px 14px rgba(12,31,107,.18);transform:translateY(-1px)}
+  .foto .img{height:160px;background:#E9ECF3 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;color:#9AA3B5;font-size:12px}
+  .foto .img .bd{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+  .foto .mini{display:flex;gap:2px}.foto .mini .img{height:110px;flex:1}
+  .foto .tx{padding:9px 11px;font-size:12px;line-height:1.35}.foto .tx b{font-size:13px;display:block}
+  .heat td{min-width:46px;font-weight:700}
+  .vacio{padding:30px;text-align:center;color:var(--muted)}
+  .oculto{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(12,31,107,.4);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+  .modal .caja{background:#fff;border-radius:14px;padding:20px;width:min(1050px,96vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .visor{position:fixed;inset:0;background:rgba(5,10,30,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff}
+  .visor .fotos{display:flex;gap:14px;max-width:96vw;max-height:76vh;overflow:auto}
+  .visor .fotos figure{margin:0;text-align:center;flex:0 0 auto}.visor .fotos img{max-height:62vh;max-width:min(44vw,700px);border-radius:10px;background:#222}
+  .visor figcaption{font-size:12px;opacity:.8;margin-top:6px}
+  .visor .info{max-width:1000px;text-align:center;margin-top:12px;font-size:13.5px;line-height:1.5}
+  .visor .cerrar{position:absolute;top:14px;right:18px;font-size:26px;background:none;border:0;color:#fff;cursor:pointer}
+  .cargando{position:fixed;inset:0;background:rgba(242,244,248,.7);display:flex;align-items:center;justify-content:center;z-index:60;font-weight:700;color:var(--navy);gap:12px}
+  .giro{width:26px;height:26px;border:3px solid #CBD2DF;border-top-color:var(--red);border-radius:50%;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+  #login{max-width:380px;margin:60px auto;text-align:center}
+  .barra{background:#EEF1F7;border-radius:999px;height:8px;width:90px;display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.barra i{display:block;height:100%}
+  .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}.leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .pend-err{background:#FDECEA;color:#8F120C;border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><div class="logo"><img src="data:image/png;base64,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" alt="COMSEGSA"></div>
+    <div><h1>SEGUIMIENTOS DE CAMPO</h1><p id="hSub">Operaciones Lecturas · COMSEGSA</p></div></div>
+  <span class="chip" id="chip">—</span>
+</header>
+<div id="login" class="card oculto">
+  <div style="font-size:40px">🔒</div><h2 style="color:var(--navy);margin:6px 0">Seguimientos de campo</h2>
+  <p class="nota" style="font-size:13px">Escriba el PIN de supervisores.</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:20px;letter-spacing:6px;margin:8px 0 12px">
+  <button class="btn btn-navy" id="bEntrar" style="width:100%">Entrar</button>
+  <p id="lErr" style="color:var(--red);font-weight:600"></p>
+</div>
+<div id="app" class="oculto">
+  <nav class="tabs" id="tabs">
+    <button data-t="pe">🤝 Puntos de Encuentro</button><button data-t="mo">🛞 Revisión de Motos</button><button data-t="fo">🎓 Formaciones</button><button data-t="jo">⏱️ Inicio de Jornada</button>
+  </nav>
+  <main>
+    <div class="card">
+      <div class="filtros">
+        <div id="wMes"><label class="lb">Mes</label><input type="month" id="fMes"></div>
+        <div id="wDia" class="oculto"><label class="lb">Día</label><input type="date" id="fDia"></div>
+        <div id="wHora" class="oculto" style="min-width:110px"><label class="lb">Inicio tardío después de</label><input type="time" id="fHora" value="08:00"></div>
+        <div id="wForm" class="oculto" style="min-width:260px"><label class="lb">Formación</label><select id="fForm"></select></div>
+        <div><label class="lb">Región</label><select id="fReg"></select></div>
+        <div><label class="lb">Oficina</label><select id="fOf"></select></div>
+        <div style="display:flex;gap:8px;min-width:auto"><button class="btn btn-navy" id="bAct">🔄 Actualizar</button><button class="btn btn-red" id="bPdf">📄 PDF</button><button class="btn btn-verde" id="bXls">📊 Excel</button></div>
+      </div>
+      <p class="nota" id="info" style="margin:8px 0 0"></p>
+    </div>
+    <div id="cont"></div>
+  </main>
+</div>
+<div class="modal oculto" id="mDet"><div class="caja">
+  <div class="cab"><div><h3 style="margin:0;color:var(--navy)" id="dTit"></h3><span class="nota" id="dN"></span></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-verde" id="dXls">📊 Excel</button><button class="btn btn-light" id="dCer">Cerrar ✕</button></div></div>
+  <div class="tabla-wrap" style="max-height:70vh"><table id="dTab"></table></div>
+</div></div>
+<div class="visor oculto" id="visor"><button class="cerrar" id="vCer">✕</button><div class="fotos" id="vFotos"></div><div class="info" id="vInfo"></div></div>
+<div class="cargando oculto" id="carg"><div class="giro"></div><span id="cargT">Cargando…</span></div>
+<script>
+/****************************************************************************
+ * SEGUIMIENTOS DE CAMPO – COMSEGSA Lecturas
+ * Tableros de análisis (solo lectura) de: Puntos de Encuentro, Revisión de Motos,
+ * Formaciones del Portal del Lector e Inicio de Jornada.
+ * Lee los mismos datos que la app de Supervisores (no la modifica).
+ * Enlaces directos: ?t=pe · ?t=mo · ?t=fo · ?t=jo
+ ****************************************************************************/
+const API_SUP = 'https://script.google.com/macros/s/AKfycbxd-0EoV7gD2dzQzljJeuYBfrGKA1Z23-K6GnYb7ZruHXsqvmebP5YQoFNEvWVdHdgz/exec';
+const API_LEC = 'https://script.google.com/macros/s/AKfycbwjhocuP_YLLX-3VGNueOsaKJdn46xpsZ0utTOroYrEFQ3AgAXvVzrHIV8mr4gHina0nw/exec';
+const C = { navy: '#0C1F6B', red: '#E2231A', green: '#0E8A4F', amber: '#E08A00', orange: '#F05A00', gris: '#B8C0D0', purple: '#6D3FC0', azul: '#2F6FDB' };
+const ORDEN = ['COCII', 'NOR II', 'SOR', 'COR', 'NOR I', 'PETÉN'];
+const COORD = { 'COCII': 'Edelson Sinta', 'NOR II': 'Brayan Centes', 'SOR': 'Vinicio Garcia', 'COR': 'Jorge Ical', 'NOR I': 'Isaí Noriega', 'PETÉN': 'Vanely Padilla' };
+const TABS = { pe: 'Puntos de Encuentro', mo: 'Revisión de Motocicletas', fo: 'Formaciones del Portal del Lector', jo: 'Inicio de Jornada' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('es-GT'), pct = p => (p * 100).toFixed(1) + '%', p0 = (a, b) => b ? a / b : 0;
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+const ordReg = r => { const i = ORDEN.indexOf(r); return i < 0 ? 99 : i; };
+const fB = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '';
+const fC = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) : '';
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const nomMes = ym => MESES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const diasMes = ym => { const [y, m] = ym.split('-').map(Number), n = new Date(y, m, 0).getDate(); return Array.from({ length: n }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0')); };
+const dow = f => new Date(f + 'T12:00:00').getDay();   // 0 = domingo
+const min2h = m => m == null ? '—' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+const h2min = h => { const m = String(h || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+const colorP = p => p >= .9 ? C.green : p >= .6 ? C.amber : C.red;
+const barra = p => `<span class="barra"><i style="width:${Math.min(100, p * 100)}%;background:${colorP(p)}"></i></span><b style="color:${colorP(p)}">${pct(p)}</b>`;
+let PIN = '', EST = null, TAB = 'pe', DATA = {}, gr = {}, MAPAS = {};
+const LSg = (k, d) => { try { const v = localStorage.getItem('campo_' + k); return v == null ? d : v; } catch (e) { return d; } };
+const LSs = (k, v) => { try { localStorage.setItem('campo_' + k, v); } catch (e) {} };
+
+function api(accion, args, url) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 90000);
+  return fetch(url || API_SUP, { method: 'POST', redirect: 'follow', signal: ctrl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, args }) })
+    .then(r => r.json()).then(j => { clearTimeout(t); if (!j.ok) { const e = new Error(j.error); e.srv = true; throw e; } return j.data; })
+    .catch(e => { clearTimeout(t); if (e.srv) throw e; throw new Error('Sin conexión con el servidor. Intente de nuevo.'); });
+}
+const ocupado = (si, t) => { $('carg').classList.toggle('oculto', !si); if (t) $('cargT').textContent = t; };
+function cargarJS(u) { return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar ' + u)); document.head.appendChild(s); }); }
+async function libX() { if (!(window.XLSX && XLSX.__e)) { await cargarJS('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'); XLSX.__e = 1; } }
+async function libPDF() { if (!window.jspdf) await cargarJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); if (!window.jspdf.jsPDF.API.autoTable) await cargarJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'); }
+
+/* ---------------- Acceso ---------------- */
+function entrar(pin, silencio) {
+  ocupado(true, 'Entrando…');
+  api('entrar', [pin]).then(r => {
+    PIN = pin; LSs('pin', pin); EST = r.estructura; $('login').classList.add('oculto'); $('app').classList.remove('oculto');
+    const q = new URLSearchParams(location.search).get('t'); TAB = TABS[q] ? q : (LSg('tab', 'pe') in TABS ? LSg('tab', 'pe') : 'pe');
+    $('fReg').innerHTML = '<option value="">Todas</option>' + Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).map(r => `<option>${esc(r)}</option>`).join('');
+    llenarOf(); $('fMes').value = hoyISO().slice(0, 7); $('fMes').max = hoyISO().slice(0, 7);
+    irTab(TAB);
+  }).catch(e => { ocupado(false); $('login').classList.remove('oculto'); if (!silencio) $('lErr').textContent = e.message; if (/PIN/.test(e.message)) LSs('pin', ''); });
+}
+$('bEntrar').onclick = () => { const p = $('pin').value.trim(); if (p) entrar(p); };
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
+function llenarOf() { const r = $('fReg').value, ofs = r ? EST[r] : Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).flatMap(k => EST[k]);
+  $('fOf').innerHTML = '<option value="">Todas</option>' + ofs.map(o => `<option>${esc(o)}</option>`).join(''); }
+const regDeOf = o => Object.keys(EST).find(r => EST[r].includes(o)) || '';
+const okRO = (r, o) => (!$('fReg').value || r === $('fReg').value) && (!$('fOf').value || o === $('fOf').value);
+const oficinasSel = () => { const r = $('fReg').value, o = $('fOf').value; return o ? [o] : (r ? EST[r] : Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).flatMap(k => EST[k])); };
+
+/* ---------------- Pestañas ---------------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => irTab(b.dataset.t));
+function irTab(t) {
+  TAB = t; LSs('tab', t);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('hSub').textContent = TABS[t] + ' · Operaciones Lecturas · COMSEGSA'; document.title = TABS[t] + ' · Seguimientos de Campo';
+  $('wMes').classList.toggle('oculto', t === 'fo'); $('wForm').classList.toggle('oculto', t !== 'fo');
+  $('wDia').classList.toggle('oculto', t !== 'jo'); $('wHora').classList.toggle('oculto', t !== 'jo');
+  try { history.replaceState(null, '', location.pathname + '?t=' + t); } catch (e) {}
+  cargar(false);
+}
+$('fReg').onchange = () => { llenarOf(); pintar(); };
+$('fOf').onchange = pintar;
+$('fMes').onchange = () => cargar(false);
+$('bAct').onclick = () => cargar(true);
+const CARGA = {};   // pe, mo, jo por mes; fo una vez
+async function cargar(forzar) {
+  const ym = $('fMes').value || hoyISO().slice(0, 7), k = TAB === 'fo' ? 'fo' : TAB + '|' + ym;
+  if (!forzar && DATA[k]) return pintar();
+  ocupado(true, 'Leyendo ' + TABS[TAB].toLowerCase() + '…');
+  try {
+    let d;
+    if (TAB === 'pe') d = await api('puntos', [PIN, ym]);
+    else if (TAB === 'mo') { d = await api('motos', [PIN, ym]); d.revisiones.forEach(v => Object.assign(v, evaluarMo(v))); }
+    else if (TAB === 'fo') d = await api('seguimiento', [PIN], API_LEC);
+    else { d = await api('jornadas', [PIN, ym], API_LEC); }
+    DATA[k] = d; pintar();
+  } catch (e) { $('cont').innerHTML = `<div class="pend-err">⚠ ${esc(e.message)}</div>`; if (/PIN/.test(e.message)) { LSs('pin', ''); location.reload(); } }
+  finally { ocupado(false); }
+}
+const datos = () => DATA[TAB === 'fo' ? 'fo' : TAB + '|' + ($('fMes').value || hoyISO().slice(0, 7))];
+function pintar() {
+  const d = datos(); if (!d) return;
+  Object.values(gr).forEach(g => g.destroy()); gr = {};
+  Object.values(MAPAS).forEach(m => m.remove()); MAPAS = {};
+  $('chip').textContent = 'Actualizado ' + (d.hora || '') + (TAB !== 'fo' ? ' · ' + nomMes(d.mes) : '');
+  $('info').textContent = TABS[TAB] + (TAB !== 'fo' ? ' · ' + nomMes(d.mes) : '') + ' · ' + ($('fOf').value || ($('fReg').value ? 'Región ' + $('fReg').value : 'Todas las regiones')) + ' · actualizado a las ' + (d.hora || '');
+  ({ pe: pintarPe, mo: pintarMo, fo: pintarFo, jo: pintarJo })[TAB](d);
+}
+
+/* ---------------- Gráficas ---------------- */
+const PLUG = { id: 'tot', afterDatasetsDraw(ch) {
+  if (ch.config.type !== 'bar') return; const x = ch.ctx, hz = ch.options.indexAxis === 'y', ap = !!(ch.options.scales && ch.options.scales.x && ch.options.scales.x.stacked);
+  x.save(); x.textBaseline = 'middle';
+  const vis = ch.data.datasets.map((d, i) => ch.isDatasetVisible(i) && !d.sinEtiqueta);
+  ch.data.datasets.forEach((ds, i) => { if (!vis[i]) return; ch.getDatasetMeta(i).data.forEach((el, j) => { const v = ds.data[j]; if (!v) return; const p = el.getCenterPoint();
+    const tam = hz ? Math.abs(el.x - el.base) : Math.abs(el.base - el.y), txt = ds.fmt ? ds.fmt(v) : fmt(v);
+    if (ap) { if (tam < (hz ? 24 : 14)) return; x.font = '700 11px Inter, Arial'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, p.x, p.y); }
+    else { x.font = '800 11.5px Inter, Arial'; x.fillStyle = '#1B2333'; if (hz) { x.textAlign = 'left'; x.fillText(txt, el.x + 5, p.y); } else { x.textAlign = 'center'; x.fillText(txt, p.x, el.y - 9); } } }); });
+  const ancho = (hz ? ch.chartArea.height : ch.chartArea.width) / Math.max(1, ch.data.labels.length);
+  if (ap && (hz || ancho >= 30)) { x.font = '800 12.5px Inter, Arial'; x.fillStyle = '#0C1F6B';
+    ch.data.labels.forEach((l, j) => { let t = 0, top = Infinity, px = null, right = -Infinity, py = null;
+      ch.data.datasets.forEach((ds, i) => { if (!ch.isDatasetVisible(i) || ds.sinTotal) return; const v = +ds.data[j] || 0; t += v; const el = ch.getDatasetMeta(i).data[j]; if (el && v) { if (hz) { right = Math.max(right, el.x); py = el.y; } else { top = Math.min(top, el.y); px = el.x; } } });
+      if (!t) return; if (hz) { x.textAlign = 'left'; x.fillText(fmt(t), right + 6, py); } else { x.textAlign = 'center'; x.fillText(fmt(t), px, top - 10); } }); }
+  x.restore(); } };
+function graf(id, tipo, data, extra, clic) {
+  if (gr[id]) gr[id].destroy(); const el = $(id); if (!el) return;
+  const hz = extra && extra.indexAxis === 'y';
+  if (hz) el.parentNode.style.height = Math.max(320, data.labels.length * 24 + 90) + 'px';
+  const op = Object.assign({ responsive: true, maintainAspectRatio: false, animation: { duration: 300 }, layout: { padding: { top: 18, right: hz ? 34 : 6 } }, plugins: { legend: { position: 'bottom' } },
+    scales: hz ? { x: { grace: '10%', ticks: { precision: 0 } } } : { y: { grace: '8%', ticks: { precision: 0 } } } }, extra || {});
+  if (hz) { op.scales = Object.assign({}, op.scales); op.scales.y = Object.assign({}, op.scales.y, { ticks: Object.assign({ autoSkip: false }, (op.scales.y || {}).ticks) }); }
+  if (clic) { op.onClick = (e, els) => { if (els.length) clic(els[0].datasetIndex, els[0].index); };
+    op.onHover = (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; };
+    op.plugins = Object.assign({}, op.plugins); op.plugins.tooltip = Object.assign({}, op.plugins.tooltip, { callbacks: Object.assign({}, (op.plugins.tooltip || {}).callbacks, { footer: () => 'Clic para ver el detalle' }) }); }
+  gr[id] = new Chart(el, { type: tipo, data, options: op, plugins: [PLUG] });
+}
+const apil = (hz) => hz ? { indexAxis: 'y', scales: { x: { stacked: true, grace: '10%', ticks: { precision: 0 } }, y: { stacked: true } } } : { scales: { x: { stacked: true }, y: { stacked: true, grace: '8%', ticks: { precision: 0 } } } };
+
+/* ---------------- Detalle (cuadro al hacer clic) ---------------- */
+let DET = null;
+function detalle(titulo, cols, filas, alClic) {
+  DET = { titulo, cols, filas: filas.map(f => f.map(v => v && v.t != null ? v.t : v)), crudo: filas, alClic };
+  $('dTit').textContent = titulo; $('dN').textContent = fmt(filas.length) + (filas.length === 1 ? ' registro' : ' registros') + (alClic ? ' · clic en una fila para ver fotos' : '');
+  $('dTab').innerHTML = '<thead><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + (filas.length ? filas.map((f, i) => `<tr class="${alClic ? 'clic' : ''}" data-i="${i}">` + f.map(v => v && v.h != null ? `<td class="${v.c || ''}">${v.h}</td>` : `<td class="${typeof v === 'string' && v.length > 28 ? 'l' : ''}">${esc(v)}</td>`).join('') + '</tr>').join('') : `<tr><td colspan="${cols.length}">Sin registros</td></tr>`) + '</tbody>';
+  if (alClic) $('dTab').querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => alClic(+tr.dataset.i));
+  $('mDet').classList.remove('oculto');
+}
+$('dCer').onclick = () => $('mDet').classList.add('oculto');
+$('mDet').onclick = e => { if (e.target === $('mDet')) $('mDet').classList.add('oculto'); };
+$('dXls').onclick = async () => { await libX(); xlsLibro([{ nombre: 'Detalle', titulo: DET.titulo, cols: DET.cols, filas: DET.filas }], DET.titulo); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('visor').classList.contains('oculto')) cerrarVisor(); else $('mDet').classList.add('oculto'); } });
+const tg = (t, cls) => ({ t, h: `<span class="tag ${cls}">${esc(t)}</span>` });
+
+/* ---------------- Fotos ---------------- */
+const FOTOS = {}, COLA = []; let activos = 0;
+function foto(id, jornada) {
+  if (!id) return Promise.reject(new Error('Sin foto'));
+  if (FOTOS[id]) return FOTOS[id];
+  return (FOTOS[id] = new Promise((ok, mal) => { COLA.push({ id, jornada, ok, mal }); bombear(); }).catch(e => { delete FOTOS[id]; throw e; }));
+}
+function bombear() {
+  while (activos < 4 && COLA.length) { const t = COLA.shift(); activos++;
+    api(t.jornada ? 'fotoJornada' : 'foto', [PIN, t.id], t.jornada ? API_LEC : API_SUP).then(f => t.ok('data:' + (f.tipo || 'image/jpeg') + ';base64,' + f.datos)).catch(t.mal).finally(() => { activos--; bombear(); }); }
+}
+let OBS = null;
+function vigilarFotos(cont) {   // carga las miniaturas cuando aparecen en pantalla
+  if (OBS) OBS.disconnect();
+  OBS = new IntersectionObserver(ent => ent.forEach(e => { if (!e.isIntersecting) return; const el = e.target; OBS.unobserve(el);
+    foto(el.dataset.f, el.dataset.j === '1').then(u => { el.style.backgroundImage = `url("${u}")`; el.firstChild && el.firstChild.nodeType === 3 && (el.firstChild.nodeValue = ''); }).catch(() => { el.firstChild && el.firstChild.nodeType === 3 && (el.firstChild.nodeValue = 'Sin foto'); }); }), { rootMargin: '200px' });
+  cont.querySelectorAll('.img[data-f]').forEach(el => OBS.observe(el));
+}
+/* Galería por páginas: muestra 20 tarjetas y un botón "Ver más" */
+function galeria(cont, L, html, clic, vacio) {
+  let n = 20; const pinta = () => {
+    cont.innerHTML = L.length ? L.slice(0, n).map((x, i) => `<div class="foto" data-i="${i}">${html(x)}</div>`).join('') + (L.length > n ? `<div style="grid-column:1/-1;text-align:center"><button class="btn btn-light" data-mas>Ver más (${fmt(L.length - n)} restantes)</button></div>` : '') : `<div class="vacio">${vacio || 'Sin registros'}</div>`;
+    cont.querySelectorAll('.foto').forEach(el => el.onclick = () => clic(L[+el.dataset.i]));
+    const m = cont.querySelector('[data-mas]'); if (m) m.onclick = () => { n += 20; pinta(); };
+    vigilarFotos(cont); };
+  pinta();
+}
+const imgDiv = (id, jornada, badges, extra) => `<div class="img" ${id ? `data-f="${esc(id)}" data-j="${jornada ? 1 : 0}"` : ''} ${extra || ''}>${id ? 'Cargando foto…' : 'Sin foto'}${badges ? `<div class="bd">${badges}</div>` : ''}</div>`;
+function verFotos(lista, info) {   // lista: [{id, jornada, t}]
+  $('vFotos').innerHTML = lista.map((f, i) => `<figure><img id="vi${i}" alt=""><figcaption>${esc(f.t || '')}</figcaption></figure>`).join('') || '<p>Sin fotos</p>';
+  $('vInfo').innerHTML = info || ''; $('visor').classList.remove('oculto');
+  lista.forEach((f, i) => f.id ? foto(f.id, f.jornada).then(u => { const im = $('vi' + i); if (im) im.src = u; }).catch(() => { const im = $('vi' + i); if (im) im.alt = 'No se pudo cargar'; }) : null);
+}
+function cerrarVisor() { $('visor').classList.add('oculto'); $('vFotos').innerHTML = ''; }
+$('vCer').onclick = cerrarVisor; $('visor').onclick = e => { if (e.target === $('visor')) cerrarVisor(); };
+
+/* ---------------- Mapa ---------------- */
+function mapa(id, puntos) {   // puntos: [{g:[lat,lng], color, html, ver}]
+  const el = $(id); if (!el || !window.L) { if (el) el.innerHTML = '<div class="vacio">No se pudo cargar el mapa</div>'; return; }
+  const m = L.map(el, { zoomControl: true }).setView([15.5, -90.3], 7); MAPAS[id] = m;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+  const pts = [];
+  puntos.forEach((p, i) => { const mk = L.circleMarker(p.g, { radius: 8, color: '#fff', weight: 2, fillColor: p.color, fillOpacity: .95 }).addTo(m);
+    mk.bindPopup(p.html + (p.ver ? `<br><button type="button" data-v="${i}" style="margin-top:6px;border:0;background:#0C1F6B;color:#fff;border-radius:7px;padding:5px 10px;font-weight:700;cursor:pointer">📷 Ver fotos</button>` : '')); pts.push(p.g); });
+  m.on('popupopen', ev => { const b = ev.popup.getElement().querySelector('[data-v]'); if (b) b.onclick = () => puntos[+b.dataset.v].ver(); });
+  if (pts.length) m.fitBounds(pts, { padding: [30, 30], maxZoom: 13 });
+  setTimeout(() => m.invalidateSize(), 80);
+}
+
+/* ---------------- Excel genérico ---------------- */
+function xlsLibro(hojas, nombre) {
+  const bd = { style: 'thin', color: { rgb: 'E3E7EF' } }, B = { top: bd, bottom: bd, left: bd, right: bd };
+  const CAB = { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '0C1F6B' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: B };
+  const wb = XLSX.utils.book_new();
+  hojas.forEach(h => { const ws = {}, filas = [[h.titulo || h.nombre], [h.sub || ('COMSEGSA Lecturas · ' + TABS[TAB] + ' · generado ' + new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' }))], [], h.cols].concat(h.filas);
+    filas.forEach((f, r) => f.forEach((v, c) => { if (v == null || v === '') return; const a = XLSX.utils.encode_cell({ r, c });
+      const cel = { v: v && v.t != null ? v.t : v, t: typeof (v && v.t != null ? v.t : v) === 'number' ? 'n' : 's' };
+      cel.s = r === 0 ? { font: { bold: true, sz: 14, color: { rgb: '0C1F6B' } } } : r === 1 ? { font: { color: { rgb: '6B7385' } } } : r === 3 ? CAB : { border: B, alignment: { vertical: 'center', wrapText: typeof cel.v === 'string' && cel.v.length > 40 } };
+      if (h.pcts && r > 3 && h.pcts.includes(c) && cel.t === 'n') cel.z = '0.0%';
+      ws[a] = cel; }));
+    ws['!ref'] = XLSX.utils.encode_range({ r: 0, c: 0 }, { r: filas.length - 1, c: Math.max(h.cols.length - 1, 0) });
+    ws['!cols'] = h.cols.map((c, i) => ({ wch: Math.min(48, Math.max(10, String(c).length + 2, ...h.filas.slice(0, 200).map(f => String(f[i] && f[i].t != null ? f[i].t : f[i] == null ? '' : f[i]).length + 1))) }));
+    if (h.filas.length) ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 3, c: 0 }, { r: filas.length - 1, c: h.cols.length - 1 }) };
+    XLSX.utils.book_append_sheet(wb, ws, h.nombre.slice(0, 31)); });
+  XLSX.writeFile(wb, nombre.replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').slice(0, 70) + '.xlsx');
+}
+$('bXls').onclick = async () => { const b = $('bXls'); b.disabled = true; try { await libX(); const x = ({ pe: xlsPe, mo: xlsMo, fo: xlsFo, jo: xlsJo })[TAB](); xlsLibro(x.hojas, x.nombre); } catch (e) { alert('No se pudo generar el Excel: ' + e.message); } finally { b.disabled = false; } };
+
+/* ---------------- PDF genérico ---------------- */
+$('bPdf').onclick = async () => { const b = $('bPdf'), t0 = b.textContent; b.disabled = true; b.textContent = '⏳ PDF…';
+  try { await libPDF(); pdfGen(({ pe: pdfPe, mo: pdfMo, fo: pdfFo, jo: pdfJo })[TAB]()); } catch (e) { alert('No se pudo generar el PDF: ' + e.message); } finally { b.disabled = false; b.textContent = t0; } };
+function imgCanvas(id) { const c = $(id); if (!c) return null; if (gr[id]) { gr[id].options.animation = false; gr[id].update('none'); }
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, k.width, k.height); x.drawImage(c, 0, 0); return { u: k.toDataURL('image/jpeg', .92), w: c.width, h: c.height }; }
+function pdfGen(P) {   // P: {titulo, kpis:[[t,v,color]], graficas:[[titulo, canvasId]], tablas:[{titulo, cols, filas}], nombre}
+  const { jsPDF } = window.jspdf, d = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' }), W = d.internal.pageSize.getWidth(), H = d.internal.pageSize.getHeight();
+  const NAVY = [12, 31, 107], ROJO = [226, 35, 26], GRIS = [107, 115, 133], logo = document.querySelector('.logo img').src;
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const cab = () => { d.setFillColor(...NAVY); d.rect(0, 0, W, 22, 'F'); d.setFillColor(...ROJO); d.rect(0, 22, W, 1.2, 'F');
+    d.setFillColor(255, 255, 255); d.roundedRect(8, 3, 16, 16, 2, 2, 'F'); try { d.addImage(logo, 'PNG', 9, 4, 14, 14); } catch (e) {}
+    d.setTextColor(255, 255, 255); d.setFont('helvetica', 'bold'); d.setFontSize(13); d.text(P.titulo.toUpperCase(), 28, 10);
+    d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text($('info').textContent.slice(0, 150), 28, 16);
+    d.setFontSize(8); d.text('Generado: ' + new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' }), W - 8, 10, { align: 'right' }); };
+  cab();
+  const kw = (W - 20 - (P.kpis.length - 1) * 3) / P.kpis.length;
+  P.kpis.forEach((x, i) => { const X = 10 + i * (kw + 3), c = hex(x[2] || C.navy); d.setFillColor(242, 244, 248); d.roundedRect(X, 28, kw, 18, 2, 2, 'F'); d.setFillColor(...c); d.rect(X, 28, 1.4, 18, 'F');
+    d.setTextColor(...GRIS); d.setFont('helvetica', 'normal'); d.setFontSize(7); d.text(d.splitTextToSize(x[0], kw - 6)[0], X + 4, 33); d.setTextColor(...c); d.setFont('helvetica', 'bold'); d.setFontSize(14); d.text(String(x[1]), X + 4, 42.5); });
+  let y = 52; const gw = (W - 23) / 2;
+  P.graficas.forEach((g, i) => { const im = imgCanvas(g[1]); if (!im) return; const col = i % 2, h = Math.min(78, gw * im.h / im.w);
+    if (col === 0 && y + h + 8 > H - 12) { d.addPage(); cab(); y = 30; }
+    const X = 10 + col * (gw + 3); d.setTextColor(...NAVY); d.setFont('helvetica', 'bold'); d.setFontSize(10); d.text(g[0], X, y); d.addImage(im.u, 'JPEG', X, y + 2, gw, h);
+    if (col === 1 || i === P.graficas.length - 1) y += h + 10; });
+  P.tablas.forEach(t => { d.addPage(); cab(); d.setTextColor(...NAVY); d.setFont('helvetica', 'bold'); d.setFontSize(11); d.text(t.titulo, 10, 31);
+    d.autoTable({ startY: 34, margin: { left: 8, right: 8, top: 28, bottom: 13 }, head: [t.cols], body: t.filas.length ? t.filas.map(f => f.map(v => v && v.t != null ? v.t : v == null ? '' : String(v))) : [['Sin registros']], theme: 'striped',
+      styles: { fontSize: 7.5, cellPadding: 1.4, halign: 'center', overflow: 'linebreak' }, headStyles: { fillColor: NAVY, textColor: 255 }, alternateRowStyles: { fillColor: [250, 251, 253] },
+      didParseCell: h => { if (h.section !== 'body') return; const v = String(h.cell.raw || '');
+        if (/^(Suspensi|SUSPENSI|Urgente|URGENTE|Sin marcar|Sin hacer|Reprob|Pendiente|Sin revisi|Posible|No cumple|Tard)/.test(v)) { h.cell.styles.textColor = ROJO; h.cell.styles.fontStyle = 'bold'; }
+        else if (/^(Buen estado|Al día|Aprob|A tiempo|Cumple|Completa|✓)/.test(v)) { h.cell.styles.textColor = [14, 138, 79]; h.cell.styles.fontStyle = 'bold'; }
+        else if (/^(Alerta|ALERTA|Sin fin|Parcial)/.test(v)) { h.cell.styles.textColor = [224, 138, 0]; h.cell.styles.fontStyle = 'bold'; } },
+      didDrawPage: () => cab() }); });
+  const n = d.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { d.setPage(i); d.setDrawColor(227, 231, 239); d.line(10, H - 9, W - 10, H - 9); d.setFont('helvetica', 'normal'); d.setFontSize(7.5); d.setTextColor(...GRIS);
+    d.text('Elaborado por Jefatura de Operaciones · COMSEGSA Lecturas', 10, H - 5); d.text('Página ' + i + ' de ' + n, W - 10, H - 5, { align: 'right' }); }
+  d.save(P.nombre.replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_').slice(0, 70) + '.pdf');
+}
+const kpiH = (t, v, s, cls, k) => `<div class="kpi ${cls || ''}" ${k ? `data-k="${k}"` : ''}><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
+const tarjeta = (id, titulo, nota, alto, extra) => `<div class="card"><div class="cab"><h3>${titulo} <span class="nota" id="${id}N">${nota || ''}</span></h3>${extra || ''}</div><div class="graf ${alto ? 'alto' : ''}"><canvas id="${id}"></canvas></div></div>`;
+const zona = () => $('fOf').value || ($('fReg').value ? 'Región ' + $('fReg').value : 'Todas las regiones');
+
+/* =====================================================================
+   1. PUNTOS DE ENCUENTRO
+   ===================================================================== */
+function semanasMes(ym, hoy) {
+  const S = []; diasMes(ym).forEach(f => { if (dow(f) === 0) return; const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const k = d.toISOString().slice(0, 10); let s = S.find(x => x.k === k); if (!s) S.push(s = { k, dias: [] }); s.dias.push(f); });
+  S.forEach((s, i) => { s.n = i + 1; s.ini = s.dias[0]; s.fin = s.dias[s.dias.length - 1]; s.lbl = 'Sem ' + (i + 1) + ' (' + fC(s.ini) + '–' + fC(s.fin) + ')'; s.empezo = s.ini <= hoy; s.actual = s.ini <= hoy && hoy <= s.fin; });
+  return S;
+}
+function analizarPe(d) {
+  const ofs = oficinasSel(), P = d.puntos.filter(p => okRO(p.r, p.o)), meta = d.meta || 2, S = semanasMes(d.mes, d.hoy), Se = S.filter(s => s.empezo);
+  const semDe = f => S.find(s => s.dias.includes(f) || (f >= s.ini && f <= s.fin));
+  const O = ofs.map(o => { const L = P.filter(p => p.o === o), por = S.map(s => L.filter(p => p.f >= s.ini && p.f <= s.fin).length);
+    const cumple = Se.reduce((a, s) => a + Math.min(meta, por[S.indexOf(s)]), 0), metaF = Se.length * meta;
+    return { o, r: regDeOf(o), L, por, n: L.length, metaF, cumple, p: p0(cumple, metaF), asis: L.reduce((a, p) => a + p.n, 0), actual: (S.find(s => s.actual) ? por[S.findIndex(s => s.actual)] : null) }; });
+  const dur = P.map(p => { const a = h2min(p.hi), b = h2min(p.hf); return a != null && b != null && b > a ? b - a : null; }).filter(x => x != null);
+  return { P, O, S, Se, meta, semDe, dur };
+}
+const filaPunto = p => [fB(p.f), (p.hi || '') + (p.hf ? '–' + p.hf : ''), p.r, p.o, p.sup, p.tema, p.lugar, p.n, p.u || (p.g ? p.g.map(x => x.toFixed(5)).join(', ') : '—')];
+const COL_P = ['Fecha', 'Hora', 'Región', 'Oficina', 'Supervisor', 'Tema', 'Lugar', 'Asistentes', 'Ubicación'];
+const verPunto = p => verFotos([{ id: p.fg, t: 'Foto del grupo' }, { id: p.fl, t: 'Listado de asistencia' }],
+  `<b>${esc(p.o)} · ${fB(p.f)} ${esc(p.hi || '')}${p.hf ? '–' + esc(p.hf) : ''}</b><br>Tema: ${esc(p.tema)} · Lugar: ${esc(p.lugar || '—')} · Asistentes: ${p.n}<br>Supervisor: ${esc(p.sup)}${p.obs ? '<br>Obs.: ' + esc(p.obs) : ''}${p.u ? '<br>📍 ' + esc(p.u) : ''}`);
+const detPuntos = (t, L) => detalle(t, COL_P, L.map(filaPunto), i => verPunto(L[i]));
+let PE_GAL = 'todos';
+function pintarPe(d) {
+  const A = analizarPe(d), { P, O, S, Se, meta } = A, metaT = O.reduce((a, o) => a + o.metaF, 0), cum = O.reduce((a, o) => a + o.cumple, 0);
+  const act = S.find(s => s.actual), alDia = act ? O.filter(o => o.actual >= meta).length : null, asis = P.reduce((a, p) => a + p.n, 0);
+  const durP = A.dur.length ? A.dur.reduce((a, b) => a + b, 0) / A.dur.length : null, sinGps = P.filter(p => !p.g).length;
+  let h = '<div class="kpis">' + kpiH('Puntos realizados', fmt(P.length), 'En ' + nomMes(d.mes), '', 'todos') +
+    kpiH('Cumplimiento de la meta', pct(p0(cum, metaT)), fmt(cum) + ' de ' + fmt(metaT) + ' a la fecha (' + meta + ' por semana por oficina)', p0(cum, metaT) >= .9 ? 'verde' : p0(cum, metaT) >= .6 ? 'ambar' : 'rojo') +
+    kpiH('Oficinas al día esta semana', act ? alDia + ' de ' + O.length : '—', act ? 'Con ' + meta + ' o más en ' + act.lbl.replace(/^Sem \d+ /, '') : 'Mes cerrado', act && alDia === O.length ? 'verde' : 'ambar', 'aldia') +
+    kpiH('Oficinas sin ningún punto', fmt(O.filter(o => !o.n).length), 'En el mes', O.some(o => !o.n) ? 'rojo' : 'verde', 'cero') +
+    kpiH('Asistentes', fmt(asis), 'Promedio ' + (P.length ? (asis / P.length).toFixed(1) : '—') + ' por punto', 'morado') +
+    kpiH('Duración promedio', durP ? Math.round(durP) + ' min' : '—', 'Hora de inicio a fin', '') +
+    kpiH('Sin ubicación GPS', fmt(sinGps), 'Registrados sin coordenadas', sinGps ? 'ambar' : 'verde', 'singps') + '</div>';
+  h += '<div class="g3">' + tarjeta('gPeOf', 'Cumplimiento por oficina', '· realizados contra la meta a la fecha', true) + tarjeta('gPeSem', 'Puntos por semana y región', '', true) + '</div>';
+  // Mapa de calor oficina × semana
+  h += `<div class="card"><div class="cab"><h3>Cumplimiento semanal por oficina <span class="nota">· meta ${meta} por semana · clic en una celda para ver los puntos</span></h3></div><div class="tabla-wrap" style="max-height:none"><table class="heat"><thead><tr><th>Región</th><th>Oficina</th>${S.map(s => `<th>${s.lbl}</th>`).join('')}<th>Realizados</th><th>Meta a la fecha</th><th>% cumplimiento</th><th>Asistentes</th></tr></thead><tbody>`;
+  let rg = null;
+  O.slice().sort((a, b) => ordReg(a.r) - ordReg(b.r) || a.o.localeCompare(b.o)).forEach(o => {
+    h += `<tr><td>${rg !== o.r ? esc(o.r) : ''}</td><td class="l"><b>${esc(o.o)}</b></td>` + S.map((s, i) => { const v = o.por[i];
+      const bg = !s.empezo ? '#F2F4F8' : v >= meta ? '#D7F0E2' : v > 0 ? '#FFEBC7' : (s.actual ? '#FFF6E5' : '#FAD4D1'), co = !s.empezo ? '#A0A8B8' : v >= meta ? '#0B6B3D' : v > 0 ? '#8A5600' : '#B3150F';
+      return `<td data-o="${esc(o.o)}" data-s="${i}" style="background:${bg};color:${co};cursor:${v ? 'pointer' : 'default'}">${s.empezo ? v + '/' + meta : '·'}</td>`; }).join('') +
+      `<td><b>${o.n}</b></td><td>${o.metaF}</td><td>${barra(o.p)}</td><td>${o.asis}</td></tr>`; rg = o.r; });
+  h += '</tbody></table></div><div class="leyenda"><span><i style="background:#D7F0E2"></i>Cumple la meta</span><span><i style="background:#FFEBC7"></i>Parcial</span><span><i style="background:#FAD4D1"></i>Sin puntos</span><span><i style="background:#FFF6E5"></i>Semana en curso</span><span><i style="background:#F2F4F8"></i>Por venir</span></div></div>';
+  h += '<div class="g2">' + tarjeta('gPeTema', 'Temas tratados', '· número de puntos', true) + tarjeta('gPeAsis', 'Asistentes por oficina', '· total del mes', true) + '</div>';
+  h += `<div class="card"><div class="cab"><h3>📍 Mapa de los puntos de encuentro <span class="nota">· ${fmt(P.filter(p => p.g).length)} con GPS</span></h3></div><div class="mapa" id="mapPe"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>📷 Galería de evidencias <span class="nota">· foto del grupo y listado · clic para ampliar</span></h3><div class="seg" id="segPe"><button data-g="todos">Todos</button>${[...new Set(P.map(p => p.r))].sort((a, b) => ordReg(a) - ordReg(b)).map(r => `<button data-g="${esc(r)}">${esc(r)}</button>`).join('')}</div></div><div class="galeria" id="galPe"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>Detalle de puntos de encuentro <span class="nota">· ${fmt(P.length)} · clic en una fila para ver las fotos</span></h3></div><div class="tabla-wrap"><table id="tPe"></table></div></div>`;
+  $('cont').innerHTML = h;
+  // KPIs con detalle
+  document.querySelectorAll('#cont .kpi[data-k]').forEach(k => k.onclick = () => {
+    const x = k.dataset.k;
+    if (x === 'todos') detPuntos('Puntos realizados · ' + nomMes(d.mes), P);
+    else if (x === 'singps') detPuntos('Puntos sin ubicación GPS', P.filter(p => !p.g));
+    else if (x === 'cero') detalle('Oficinas sin puntos de encuentro en ' + nomMes(d.mes), ['Región', 'Coordinador', 'Oficina', 'Meta a la fecha'], O.filter(o => !o.n).map(o => [o.r, COORD[o.r] || '', o.o, o.metaF]));
+    else if (x === 'aldia' && act) detalle('Semana en curso · ' + act.lbl, ['Región', 'Oficina', 'Puntos esta semana', 'Estado'], O.map(o => [o.r, o.o, o.actual, o.actual >= meta ? tg('Al día', 't-v') : tg('Faltan ' + (meta - o.actual), 't-r')]));
+  });
+  // Gráficas
+  const Os = O.slice().sort((a, b) => b.p - a.p || b.n - a.n);
+  graf('gPeOf', 'bar', { labels: Os.map(o => o.o), datasets: [{ label: 'Realizados (cuentan para la meta)', data: Os.map(o => o.cumple), backgroundColor: Os.map(o => colorP(o.p)), borderRadius: 3 },
+    { label: 'Faltan para la meta', data: Os.map(o => Math.max(0, o.metaF - o.cumple)), backgroundColor: '#E3E7EF', borderRadius: 3, sinEtiqueta: true, sinTotal: true }] },
+    Object.assign(apil(true), { plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { afterBody: it => { const o = Os[it[0].dataIndex]; return o.n + ' realizados · meta ' + o.metaF + ' · ' + pct(o.p); } } } } }),
+    (ds, i) => detPuntos('Puntos de encuentro · ' + Os[i].o, Os[i].L));
+  const regs = [...new Set(O.map(o => o.r))].sort((a, b) => ordReg(a) - ordReg(b)), colR = [C.navy, C.azul, C.purple, C.green, C.amber, C.orange];
+  graf('gPeSem', 'bar', { labels: S.map(s => s.lbl), datasets: regs.map((r, k) => ({ label: r, data: S.map(s => P.filter(p => p.r === r && p.f >= s.ini && p.f <= s.fin).length), backgroundColor: colR[k % 6], borderRadius: 3 })) }, apil(false),
+    (ds, i) => detPuntos(regs[ds] + ' · ' + S[i].lbl, P.filter(p => p.r === regs[ds] && p.f >= S[i].ini && p.f <= S[i].fin)));
+  const tem = {}; P.forEach(p => { const t = (p.tema || 'Sin tema').trim(); (tem[t] = tem[t] || []).push(p); });
+  const T = Object.keys(tem).sort((a, b) => tem[b].length - tem[a].length).slice(0, 15);
+  graf('gPeTema', 'bar', { labels: T.map(t => t.length > 38 ? t.slice(0, 36) + '…' : t), datasets: [{ label: 'Puntos', data: T.map(t => tem[t].length), backgroundColor: C.navy, borderRadius: 3 }] }, { indexAxis: 'y', plugins: { legend: { display: false } } },
+    (ds, i) => detPuntos('Tema: ' + T[i], tem[T[i]]));
+  const Oa = O.slice().sort((a, b) => b.asis - a.asis);
+  graf('gPeAsis', 'bar', { labels: Oa.map(o => o.o), datasets: [{ label: 'Asistentes', data: Oa.map(o => o.asis), backgroundColor: C.purple, borderRadius: 3 }] }, { indexAxis: 'y', plugins: { legend: { display: false } } },
+    (ds, i) => detPuntos('Puntos de encuentro · ' + Oa[i].o, Oa[i].L));
+  // Tabla mapa de calor
+  document.querySelectorAll('#cont .heat td[data-s]').forEach(td => td.onclick = () => { const o = O.find(x => x.o === td.dataset.o), s = S[+td.dataset.s], L = o.L.filter(p => p.f >= s.ini && p.f <= s.fin); if (L.length) detPuntos(o.o + ' · ' + s.lbl, L); });
+  // Mapa
+  mapa('mapPe', P.filter(p => p.g).map(p => ({ g: p.g, color: C.navy, html: `<b>${esc(p.o)}</b> · ${fB(p.f)} ${esc(p.hi || '')}<br>${esc(p.tema)}<br>${p.n} asistentes · ${esc(p.sup)}`, ver: () => verPunto(p) })));
+  // Galería
+  const galPe = () => { const L = P.filter(p => PE_GAL === 'todos' || p.r === PE_GAL);
+    document.querySelectorAll('#segPe button').forEach(b => b.classList.toggle('on', b.dataset.g === PE_GAL));
+    galeria($('galPe'), L, p => `<div class="mini">${imgDiv(p.fg, false, `<span class="tag t-n">${p.n} asist.</span>`)}${imgDiv(p.fl, false)}</div><div class="tx"><b>${esc(p.o)} · ${fC(p.f)}</b>${esc(p.tema)}<br><span class="nota">${esc(p.sup)}</span></div>`, verPunto, 'Sin puntos registrados'); };
+  document.querySelectorAll('#segPe button').forEach(b => b.onclick = () => { PE_GAL = b.dataset.g; galPe(); });
+  if (PE_GAL !== 'todos' && !P.some(p => p.r === PE_GAL)) PE_GAL = 'todos'; galPe();
+  $('tPe').innerHTML = '<thead><tr>' + COL_P.map(c => `<th>${c}</th>`).join('') + '<th>Fotos</th></tr></thead><tbody>' + P.map((p, i) => '<tr class="clic" data-i="' + i + '">' + filaPunto(p).map((v, k) => `<td class="${k === 5 || k === 8 ? 'l' : ''}">${esc(v)}</td>`).join('') + '<td>📷</td></tr>').join('') + '</tbody>';
+  $('tPe').querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => verPunto(P[+tr.dataset.i]));
+}
+function xlsPe() { const d = datos(), A = analizarPe(d);
+  return { nombre: 'Puntos_de_Encuentro_' + d.mes, hojas: [
+    { nombre: 'Cumplimiento por oficina', titulo: 'Puntos de encuentro · cumplimiento por oficina · ' + nomMes(d.mes), cols: ['Región', 'Coordinador', 'Oficina'].concat(A.S.map(s => s.lbl), ['Realizados', 'Meta a la fecha', '% cumplimiento', 'Asistentes']), pcts: [A.S.length + 5],
+      filas: A.O.slice().sort((a, b) => ordReg(a.r) - ordReg(b.r) || a.o.localeCompare(b.o)).map(o => [o.r, COORD[o.r] || '', o.o].concat(o.por.map((v, i) => A.S[i].empezo ? v : ''), [o.n, o.metaF, Math.round(o.p * 1000) / 1000, o.asis])) },
+    { nombre: 'Detalle', titulo: 'Puntos de encuentro · detalle', cols: COL_P.concat(['Observaciones', 'Latitud', 'Longitud']), filas: A.P.map(p => filaPunto(p).concat([p.obs, p.g ? p.g[0] : '', p.g ? p.g[1] : ''])) }] }; }
+function pdfPe() { const d = datos(), A = analizarPe(d), metaT = A.O.reduce((a, o) => a + o.metaF, 0), cum = A.O.reduce((a, o) => a + o.cumple, 0);
+  return { titulo: 'Puntos de Encuentro', nombre: 'Puntos_de_Encuentro_' + d.mes,
+    kpis: [['Puntos realizados', fmt(A.P.length), C.navy], ['Cumplimiento de la meta', pct(p0(cum, metaT)), colorP(p0(cum, metaT))], ['Oficinas sin puntos', fmt(A.O.filter(o => !o.n).length), C.red], ['Asistentes', fmt(A.P.reduce((a, p) => a + p.n, 0)), C.purple]],
+    graficas: [['Cumplimiento por oficina', 'gPeOf'], ['Puntos por semana y región', 'gPeSem'], ['Temas tratados', 'gPeTema'], ['Asistentes por oficina', 'gPeAsis']],
+    tablas: [{ titulo: 'Cumplimiento semanal por oficina', cols: ['Región', 'Oficina'].concat(A.S.map(s => s.lbl), ['Realizados', 'Meta', '% cumplimiento']),
+      filas: A.O.slice().sort((a, b) => ordReg(a.r) - ordReg(b.r) || a.o.localeCompare(b.o)).map(o => [o.r, o.o].concat(o.por.map((v, i) => A.S[i].empezo ? v + '/' + A.meta : '·'), [o.n, o.metaF, pct(o.p)])) },
+      { titulo: 'Detalle de puntos de encuentro', cols: COL_P, filas: A.P.map(filaPunto) }] }; }
+
+/* =====================================================================
+   2. REVISIÓN DE MOTOCICLETAS
+   Mismos criterios que la app de Supervisores: llantas 4/32 alerta, 3/32 urgente, 2/32 o menos suspensión.
+   ===================================================================== */
+const MO_NIV = { S: ['Suspensión', C.red, 't-r'], U: ['Urgente', C.orange, 't-o'], A: ['Alerta', C.amber, 't-a'], B: ['Buen estado', C.green, 't-v'] }, MO_ORD = { S: 0, U: 1, A: 2, B: 3 };
+const REGLAS_MO = {
+  neb: { '1 EN BUEN ESTADO': 'S', '2 EN MAL ESTADO': 'S', 'NO TIENE NEBLINERAS': 'S', '1 EN BUEN ESTADO Y 1 DAÑADA': 'S', 'AMBAS DAÑADAS': 'S' },
+  cha: { 'MAL ESTADO': 'U', 'SIN ROTULACIÓN': 'U', 'OTRO TIPO DE CHALECO': 'A', 'NO CARGA CHALECO': 'S', 'NO TIENE': 'S', 'REGULAR (DESGASTADO)': 'A' },
+  cm: { 'NO CARGA CASCO': 'S' }, cc: { 'CIERRE DAÑADO (NO ASEGURA)': 'S' }, cv: { 'RAYADA': 'A', 'QUEBRADA': 'U', 'NO TIENE': 'U' },
+  ci: { 'REGULAR': 'A', 'MAL ESTADO': 'U' }, cp: { 'SI, PERO EL STICKER ESTÁ EN MAL ESTADO': 'A', 'NO ESTÁ ROTULADO': 'U' }, ct: { 'NO, LE QUEDA GRANDE': 'U', 'NO, LE QUEDA PEQUEÑO': 'U' } };
+const PLAZO_MO = { neb: { '*': 0 }, cha: { 'MAL ESTADO': 0, 'NO CARGA CHALECO': 0, 'NO TIENE': 0, 'SIN ROTULACIÓN': 2, 'OTRO TIPO DE CHALECO': 2, 'REGULAR (DESGASTADO)': 2 }, cm: { 'NO CARGA CASCO': 0 }, cc: { 'CIERRE DAÑADO (NO ASEGURA)': 0 } };
+const CAMPOS_MO = { d: 'Llanta delantera', t: 'Llanta trasera', neb: 'Neblineras', cha: 'Chaleco', cm: 'Casco', cc: 'Cierre del casco', cv: 'Visera del casco', ci: 'Interior del casco', cp: 'Rotulación placa (casco)', ct: 'Talla del casco' };
+const nivL = x => { x = Number(x) || 0; return x <= 2 ? 'S' : x === 3 ? 'U' : x === 4 ? 'A' : 'B'; };
+const plazoMo = (k, x) => { if (k === 'd' || k === 't') return Number(x) <= 3 ? 0 : 2; const p = PLAZO_MO[k] || {}, v = String(x || '').trim().toUpperCase(); return v in p ? p[v] : ('*' in p ? p['*'] : 2); };
+const sumaDias = (f, n) => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function evaluarMo(v) {
+  const hal = [];
+  ['d', 't'].forEach(k => { const n = nivL(v[k]); if (n !== 'B') hal.push({ k, lab: CAMPOS_MO[k], val: v[k] + '/32', n, p: plazoMo(k, v[k]) }); });
+  Object.keys(REGLAS_MO).forEach(k => { const n = REGLAS_MO[k][String(v[k] || '').trim().toUpperCase()]; if (n) hal.push({ k, lab: CAMPOS_MO[k], val: v[k], n, p: plazoMo(k, v[k]) }); });
+  hal.forEach(h => { h.lim = sumaDias(v.f, h.p); h.c = (v.corr || []).find(c => c.lab === h.lab) || null; });
+  hal.sort((a, b) => MO_ORD[a.n] - MO_ORD[b.n] || a.p - b.p);
+  return { hal, niv: hal.length ? hal[0].n : 'B' };
+}
+function analizarMo(d) {
+  const R = d.revisiones.filter(v => okRO(v.r, v.o)), Lc = d.lectores.filter(l => okRO(l.r, l.o)), rev = new Set(R.map(v => v.cl));
+  const H = []; R.forEach(v => v.hal.forEach(h => H.push(Object.assign({ v }, h))));
+  const est = h => h.c ? (h.c.at ? 'A tiempo' : 'Fuera de plazo') : (h.lim < d.hoy ? 'Vencido' : 'En plazo');
+  return { R, Lc, rev, sin: Lc.filter(l => !rev.has(l.c)), H, est };
+}
+const halTxt = v => v.hal.length ? v.hal.map(h => h.lab + ': ' + h.val + ' (' + MO_NIV[h.n][0] + (h.c ? ', corregido ' + fB(h.c.f) : '') + ')').join(' · ') : 'Sin hallazgos';
+const filaMo = v => [fB(v.f), v.r, v.o, v.cl, v.le, v.au, v.d + '/32', v.t + '/32', tg(MO_NIV[v.niv][0], MO_NIV[v.niv][2]), v.lug, halTxt(v)];
+const COL_MO = ['Fecha', 'Región', 'Oficina', 'Código', 'Lector', 'Auditor', 'Llanta del.', 'Llanta tras.', 'Estado', 'Lugar', 'Hallazgos'];
+function verMoto(v) {
+  const F = [{ id: v.fd, t: 'Llanta delantera · ' + v.d + '/32' }, { id: v.ft, t: 'Llanta trasera · ' + v.t + '/32' }, { id: v.fn, t: 'Neblineras · ' + v.neb }].concat((v.corr || []).filter(c => c.fid).map(c => ({ id: c.fid, t: 'Corrección: ' + c.lab + ' · ' + fB(c.f) })));
+  verFotos(F, `<b>${esc(v.le)} (${esc(v.cl)}) · ${esc(v.o)} · ${fB(v.f)}</b> · <span class="tag ${MO_NIV[v.niv][2]}">${MO_NIV[v.niv][0]}</span><br>Auditor: ${esc(v.au)} · ${esc(v.lug)}<br>` +
+    `Chaleco: ${esc(v.cha)} · Casco: ${esc(v.cm)}, cierre ${esc(v.cc)}, visera ${esc(v.cv)}, interior ${esc(v.ci)}, placa ${esc(v.cp)}, talla ${esc(v.ct)}<br>` +
+    (v.hal.length ? '<b>Hallazgos:</b> ' + v.hal.map(h => `${esc(h.lab)}: ${esc(h.val)} <span class="tag ${MO_NIV[h.n][2]}">${MO_NIV[h.n][0]}</span> ${h.c ? '✓ corregido ' + fB(h.c.f) + (h.c.at ? '' : ' (fuera de plazo)') : 'límite ' + fB(h.lim)}`).join(' · ') : '✓ Sin hallazgos') + (v.obs ? '<br>Obs.: ' + esc(v.obs) : ''));
+}
+const detMo = (t, L) => detalle(t, COL_MO, L.map(filaMo), i => verMoto(L[i]));
+const detSinRev = (t, L, d) => detalle(t, ['Región', 'Oficina', 'Código', 'Lector', 'Última revisión', 'Estado en esa revisión'],
+  L.map(l => { const u = d.ult[l.c]; return [l.r, l.o, l.c, l.n, u ? fB(u[0]) : 'Nunca revisado', u ? tg(MO_NIV[u[1]][0], MO_NIV[u[1]][2]) : tg('Sin revisión', 't-r')]; }));
+let MO_GAL = 'hal';
+function pintarMo(d) {
+  const A = analizarMo(d), { R, Lc, rev, sin, H } = A, cnt = n => R.filter(v => v.niv === n).length;
+  const corr = H.filter(h => h.c), at = H.filter(h => h.c && h.c.at), venc = H.filter(h => !h.c && h.lim < d.hoy);
+  let h = '<div class="kpis">' + kpiH('Cobertura de lectores', pct(p0(rev.size, Lc.length)), fmt(rev.size) + ' de ' + fmt(Lc.length) + ' lectores revisados', p0(rev.size, Lc.length) >= .9 ? 'verde' : p0(rev.size, Lc.length) >= .5 ? 'ambar' : 'rojo', 'sin') +
+    kpiH('Revisiones', fmt(R.length), nomMes(d.mes), '', 'todas') + kpiH('Buen estado', fmt(cnt('B')), pct(p0(cnt('B'), R.length)) + ' de las revisiones', 'verde', 'B') +
+    kpiH('Alerta', fmt(cnt('A')), 'Llanta 4/32 u otros', 'ambar', 'A') + kpiH('Urgente', fmt(cnt('U')), 'Llanta 3/32 u otros', 'ambar', 'U') + kpiH('Suspensión de labores', fmt(cnt('S')), 'Llanta 2/32, neblineras, casco o chaleco', 'rojo', 'S') +
+    kpiH('Hallazgos corregidos', corr.length + ' de ' + H.length, fmt(at.length) + ' a tiempo · ' + fmt(venc.length) + ' vencidos sin corregir', venc.length ? 'rojo' : 'verde', 'venc') + '</div>';
+  h += '<div class="g2">' + tarjeta('gMoReg', 'Estado de las revisiones por región', '', false) + tarjeta('gMoDia', 'Revisiones por día', '', false) + '</div>';
+  h += '<div class="g3">' + tarjeta('gMoCob', 'Cobertura por oficina', '· lectores revisados en el mes', true) + tarjeta('gMoHal', 'Hallazgos por tipo', '· según su nivel', true) + '</div>';
+  h += '<div class="g2">' + tarjeta('gMoLl', 'Profundidad de llantas (/32 de pulgada)', '· número de revisiones', false) + tarjeta('gMoCo', 'Corrección de hallazgos por oficina', '', false) + '</div>';
+  h += `<div class="card"><div class="cab"><h3>📷 Galería de revisiones <span class="nota">· llantas y neblineras · clic para ampliar</span></h3><div class="seg" id="segMo"><button data-g="hal">Con hallazgos</button><button data-g="S">Suspensión</button><button data-g="U">Urgente</button><button data-g="A">Alerta</button><button data-g="B">Buen estado</button><button data-g="todos">Todas</button></div></div><div class="galeria" id="galMo"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>📍 Mapa de revisiones</h3><div class="leyenda" style="margin:0">${['S', 'U', 'A', 'B'].map(n => `<span><i style="background:${MO_NIV[n][1]}"></i>${MO_NIV[n][0]}</span>`).join('')}</div></div><div class="mapa" id="mapMo"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>Detalle de revisiones <span class="nota">· ${fmt(R.length)} · clic para ver fotos</span></h3></div><div class="tabla-wrap"><table id="tMo"></table></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>Lectores sin revisión en ${nomMes(d.mes)} <span class="nota">· ${fmt(sin.length)}</span></h3></div><div class="tabla-wrap" style="max-height:380px"><table id="tMoSin"></table></div></div>`;
+  $('cont').innerHTML = h;
+  document.querySelectorAll('#cont .kpi[data-k]').forEach(k => k.onclick = () => { const x = k.dataset.k;
+    if (x === 'sin') detSinRev('Lectores sin revisión en ' + nomMes(d.mes), sin, d);
+    else if (x === 'todas') detMo('Revisiones · ' + nomMes(d.mes), R);
+    else if (x === 'venc') detalle('Hallazgos vencidos sin corregir', ['Fecha revisión', 'Oficina', 'Lector', 'Hallazgo', 'Valor', 'Nivel', 'Fecha límite'], venc.map(h2 => [fB(h2.v.f), h2.v.o, h2.v.le, h2.lab, h2.val, tg(MO_NIV[h2.n][0], MO_NIV[h2.n][2]), fB(h2.lim)]), i => verMoto(venc[i].v));
+    else detMo(MO_NIV[x][0] + ' · ' + nomMes(d.mes), R.filter(v => v.niv === x)); });
+  const NV = ['S', 'U', 'A', 'B'], regs = [...new Set(R.map(v => v.r).concat(Lc.map(l => l.r)))].filter(Boolean).sort((a, b) => ordReg(a) - ordReg(b));
+  graf('gMoReg', 'bar', { labels: regs, datasets: NV.map(n => ({ label: MO_NIV[n][0], data: regs.map(r => R.filter(v => v.r === r && v.niv === n).length), backgroundColor: MO_NIV[n][1], borderRadius: 3 })) }, apil(false),
+    (ds, i) => detMo(MO_NIV[NV[ds]][0] + ' · ' + regs[i], R.filter(v => v.r === regs[i] && v.niv === NV[ds])));
+  const dias = diasMes(d.mes).filter(f => dow(f) !== 0 && f <= d.hoy);
+  graf('gMoDia', 'bar', { labels: dias.map(fC), datasets: NV.map(n => ({ label: MO_NIV[n][0], data: dias.map(f => R.filter(v => v.f === f && v.niv === n).length), backgroundColor: MO_NIV[n][1], borderRadius: 2 })) }, apil(false),
+    (ds, i) => detMo('Revisiones del ' + fB(dias[i]), R.filter(v => v.f === dias[i])));
+  const ofs = oficinasSel().map(o => { const L = Lc.filter(l => l.o === o), r = L.filter(l => rev.has(l.c)).length; return { o, L, r, p: p0(r, L.length) }; }).filter(x => x.L.length).sort((a, b) => b.p - a.p);
+  graf('gMoCob', 'bar', { labels: ofs.map(x => x.o), datasets: [{ label: 'Revisados', data: ofs.map(x => x.r), backgroundColor: ofs.map(x => colorP(x.p)), borderRadius: 3 }, { label: 'Sin revisión', data: ofs.map(x => x.L.length - x.r), backgroundColor: '#E3E7EF', borderRadius: 3, sinEtiqueta: true }] },
+    Object.assign(apil(true), { plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { afterBody: it => pct(ofs[it[0].dataIndex].p) + ' de cobertura' } } } }),
+    (ds, i) => ds === 0 ? detMo('Revisiones · ' + ofs[i].o, R.filter(v => v.o === ofs[i].o)) : detSinRev('Sin revisión · ' + ofs[i].o, ofs[i].L.filter(l => !rev.has(l.c)), d));
+  const labs = Object.values(CAMPOS_MO).filter(l => H.some(x => x.lab === l)), NH = ['S', 'U', 'A'];
+  graf('gMoHal', 'bar', { labels: labs, datasets: NH.map(n => ({ label: MO_NIV[n][0], data: labs.map(l => H.filter(x => x.lab === l && x.n === n).length), backgroundColor: MO_NIV[n][1], borderRadius: 3 })) }, apil(true),
+    (ds, i) => detMo(labs[i] + ' · ' + MO_NIV[NH[ds]][0], R.filter(v => v.hal.some(x => x.lab === labs[i] && x.n === NH[ds]))));
+  const vals = [...new Set(R.flatMap(v => [v.d, v.t]))].filter(x => x).sort((a, b) => a - b);
+  graf('gMoLl', 'bar', { labels: vals.map(x => x + '/32'), datasets: [{ label: 'Delantera', data: vals.map(x => R.filter(v => v.d === x).length), backgroundColor: vals.map(x => MO_NIV[nivL(x)][1]), borderRadius: 3 },
+    { label: 'Trasera', data: vals.map(x => R.filter(v => v.t === x).length), backgroundColor: vals.map(x => MO_NIV[nivL(x)][1] + 'AA'), borderRadius: 3 }] },
+    { plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => it[0].label + ' · llanta ' + it[0].dataset.label.toLowerCase() } } } },
+    (ds, i) => detMo('Llanta ' + (ds ? 'trasera' : 'delantera') + ' en ' + vals[i] + '/32', R.filter(v => (ds ? v.t : v.d) === vals[i])));
+  $('gMoLlN').textContent = '· color según el nivel · barra clara = trasera';
+  const oc = [...new Set(H.map(x => x.v.o))].sort(), EC = [['A tiempo', C.green], ['Fuera de plazo', C.amber], ['En plazo', C.azul], ['Vencido', C.red]];
+  graf('gMoCo', 'bar', { labels: oc, datasets: EC.map(([e, c]) => ({ label: e, data: oc.map(o => H.filter(x => x.v.o === o && A.est(x) === e).length), backgroundColor: c, borderRadius: 3 })) }, apil(false),
+    (ds, i) => { const L = H.filter(x => x.v.o === oc[i] && A.est(x) === EC[ds][0]); detalle(EC[ds][0] + ' · ' + oc[i], ['Fecha revisión', 'Lector', 'Hallazgo', 'Valor', 'Nivel', 'Límite', 'Corregido'], L.map(x => [fB(x.v.f), x.v.le, x.lab, x.val, tg(MO_NIV[x.n][0], MO_NIV[x.n][2]), fB(x.lim), x.c ? fB(x.c.f) : '—']), j => verMoto(L[j].v)); });
+  const galMo = () => { document.querySelectorAll('#segMo button').forEach(b => b.classList.toggle('on', b.dataset.g === MO_GAL));
+    const L = R.filter(v => MO_GAL === 'todos' || (MO_GAL === 'hal' ? v.niv !== 'B' : v.niv === MO_GAL)).sort((a, b) => MO_ORD[a.niv] - MO_ORD[b.niv] || b.f.localeCompare(a.f));
+    galeria($('galMo'), L, v => `<div class="mini">${imgDiv(v.fd, false, `<span class="tag ${MO_NIV[nivL(v.d)][2]}">Del. ${v.d}/32</span>`)}${imgDiv(v.ft, false, `<span class="tag ${MO_NIV[nivL(v.t)][2]}">Tras. ${v.t}/32</span>`)}${imgDiv(v.fn, false)}</div><div class="tx"><b>${esc(v.le)}</b>${esc(v.o)} · ${fC(v.f)} · <span class="tag ${MO_NIV[v.niv][2]}">${MO_NIV[v.niv][0]}</span><br><span class="nota">${esc(v.hal.map(x => x.lab).join(', ') || 'Sin hallazgos')}</span></div>`, verMoto, 'Sin revisiones en este filtro'); };
+  document.querySelectorAll('#segMo button').forEach(b => b.onclick = () => { MO_GAL = b.dataset.g; galMo(); }); galMo();
+  mapa('mapMo', R.filter(v => v.g).map(v => ({ g: v.g, color: MO_NIV[v.niv][1], html: `<b>${esc(v.le)}</b> · ${esc(v.o)}<br>${fB(v.f)} · ${MO_NIV[v.niv][0]}<br>Llantas ${v.d}/32 · ${v.t}/32`, ver: () => verMoto(v) })));
+  $('tMo').innerHTML = '<thead><tr>' + COL_MO.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' + R.map((v, i) => '<tr class="clic" data-i="' + i + '">' + filaMo(v).map((x, k) => x && x.h ? `<td>${x.h}</td>` : `<td class="${k === 10 ? 'l' : ''}">${esc(x)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $('tMo').querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => verMoto(R[+tr.dataset.i]));
+  $('tMoSin').innerHTML = '<thead><tr><th>Región</th><th>Oficina</th><th>Código</th><th>Lector</th><th>Última revisión</th><th>Estado</th></tr></thead><tbody>' +
+    sin.slice().sort((a, b) => ordReg(a.r) - ordReg(b.r) || a.o.localeCompare(b.o) || a.n.localeCompare(b.n)).map(l => { const u = d.ult[l.c]; return `<tr><td>${esc(l.r)}</td><td>${esc(l.o)}</td><td>${esc(l.c)}</td><td class="l"><b>${esc(l.n)}</b></td><td>${u ? fB(u[0]) : '<span class="tag t-r">Nunca revisado</span>'}</td><td>${u ? `<span class="tag ${MO_NIV[u[1]][2]}">${MO_NIV[u[1]][0]}</span>` : ''}</td></tr>`; }).join('') + '</tbody>';
+}
+function xlsMo() { const d = datos(), A = analizarMo(d);
+  const ofs = oficinasSel().map(o => { const L = A.Lc.filter(l => l.o === o), r = L.filter(l => A.rev.has(l.c)).length, Rv = A.R.filter(v => v.o === o); return [regDeOf(o), o, L.length, r, Math.round(p0(r, L.length) * 1000) / 1000, Rv.length].concat(['S', 'U', 'A', 'B'].map(n => Rv.filter(v => v.niv === n).length)); });
+  return { nombre: 'Revision_de_Motos_' + d.mes, hojas: [
+    { nombre: 'Por oficina', titulo: 'Revisión de motos · cobertura por oficina · ' + nomMes(d.mes), cols: ['Región', 'Oficina', 'Lectores', 'Revisados', '% cobertura', 'Revisiones', 'Suspensión', 'Urgente', 'Alerta', 'Buen estado'], pcts: [4], filas: ofs },
+    { nombre: 'Revisiones', titulo: 'Revisiones de motocicleta', cols: COL_MO.concat(['Neblineras', 'Chaleco', 'Casco', 'Cierre', 'Visera', 'Interior', 'Placa', 'Talla', 'Observaciones']), filas: A.R.map(v => filaMo(v).concat([v.neb, v.cha, v.cm, v.cc, v.cv, v.ci, v.cp, v.ct, v.obs])) },
+    { nombre: 'Hallazgos', titulo: 'Hallazgos y correcciones', cols: ['Fecha revisión', 'Región', 'Oficina', 'Código', 'Lector', 'Hallazgo', 'Valor', 'Nivel', 'Fecha límite', 'Fecha corrección', 'Estado', 'Corrigió'], filas: A.H.map(x => [fB(x.v.f), x.v.r, x.v.o, x.v.cl, x.v.le, x.lab, x.val, MO_NIV[x.n][0], fB(x.lim), x.c ? fB(x.c.f) : '', A.est(x), x.c ? x.c.sup : '']) },
+    { nombre: 'Sin revisión', titulo: 'Lectores sin revisión en ' + nomMes(d.mes), cols: ['Región', 'Oficina', 'Código', 'Lector', 'Última revisión'], filas: A.sin.map(l => [l.r, l.o, l.c, l.n, d.ult[l.c] ? fB(d.ult[l.c][0]) : 'Nunca revisado']) }] }; }
+function pdfMo() { const d = datos(), A = analizarMo(d), cnt = n => A.R.filter(v => v.niv === n).length;
+  return { titulo: 'Revisión de Motocicletas', nombre: 'Revision_de_Motos_' + d.mes,
+    kpis: [['Cobertura de lectores', pct(p0(A.rev.size, A.Lc.length)), colorP(p0(A.rev.size, A.Lc.length))], ['Revisiones', fmt(A.R.length), C.navy], ['Buen estado', fmt(cnt('B')), C.green], ['Alerta', fmt(cnt('A')), C.amber], ['Urgente', fmt(cnt('U')), C.orange], ['Suspensión', fmt(cnt('S')), C.red]],
+    graficas: [['Estado por región', 'gMoReg'], ['Revisiones por día', 'gMoDia'], ['Cobertura por oficina', 'gMoCob'], ['Hallazgos por tipo', 'gMoHal'], ['Profundidad de llantas', 'gMoLl'], ['Corrección de hallazgos', 'gMoCo']],
+    tablas: [{ titulo: 'Revisiones con hallazgos', cols: COL_MO, filas: A.R.filter(v => v.niv !== 'B').map(filaMo) }, { titulo: 'Lectores sin revisión en ' + nomMes(d.mes), cols: ['Región', 'Oficina', 'Código', 'Lector', 'Última revisión'], filas: A.sin.map(l => [l.r, l.o, l.c, l.n, d.ult[l.c] ? fB(d.ult[l.c][0]) : 'Sin revisión']) }] }; }
+
+/* =====================================================================
+   3. FORMACIONES DEL PORTAL DEL LECTOR
+   ===================================================================== */
+const FO_EST = { A: ['Aprobada', C.green, 't-v'], R: ['Reprobada', C.red, 't-r'], P: ['Sin hacer', C.amber, 't-a'] };
+$('fForm').onchange = pintar;
+function analizarFo(d) {
+  const sel = $('fForm').value, FM = d.formaciones.filter(f => !sel || f.id === sel), Lc = d.lectores.filter(l => okRO(l.r, l.o));
+  const E = []; Lc.forEach(l => FM.forEach(fm => { const x = l.f[fm.id]; if (x) E.push({ l, fm, s: x.s, n: x.n, i: x.i, d: x.d, di: x.d ? x.d.slice(6, 10) + '-' + x.d.slice(3, 5) + '-' + x.d.slice(0, 2) : '' }); }));
+  const P = Lc.map(l => { const M = E.filter(e => e.l === l); return { l, M, a: M.filter(e => e.s === 'A').length, t: M.length }; }).filter(x => x.t);
+  return { FM, Lc, E, P };
+}
+const filaFo = e => [e.l.r, e.l.o, e.l.c, e.l.n, e.fm.id + ' · ' + e.fm.t, tg(FO_EST[e.s][0], FO_EST[e.s][2]), e.n != null ? e.n : '—', e.i || '—', e.d || '—'];
+const COL_FO = ['Región', 'Oficina', 'Código', 'Lector', 'Formación', 'Estado', 'Mejor nota', 'Intentos', 'Fecha de aprobación'];
+const detFo = (t, L) => detalle(t, COL_FO, L.slice().sort((a, b) => ordReg(a.l.r) - ordReg(b.l.r) || a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n)).map(filaFo));
+function pintarFo(d) {
+  const v0 = $('fForm').value;
+  $('fForm').innerHTML = '<option value="">Todas las formaciones activas (' + d.formaciones.length + ')</option>' + d.formaciones.map(f => `<option value="${esc(f.id)}">${esc(f.id + ' · ' + f.t)}${f.vencida ? ' (vencida)' : ''}</option>`).join('');
+  $('fForm').value = d.formaciones.some(f => f.id === v0) ? v0 : '';
+  const A = analizarFo(d), { FM, E, P } = A, c = s => E.filter(e => e.s === s).length, hechas = E.filter(e => e.s !== 'P');
+  const prom = hechas.length ? hechas.reduce((a, e) => a + (e.n || 0), 0) / hechas.length : 0, apr = E.filter(e => e.s === 'A'), int = apr.length ? apr.reduce((a, e) => a + (e.i || 1), 0) / apr.length : 0;
+  const alDia = P.filter(x => x.a === x.t).length;
+  let h = '<div class="kpis">' + kpiH('Avance', pct(p0(c('A'), E.length)), fmt(c('A')) + ' de ' + fmt(E.length) + ' formaciones asignadas aprobadas', p0(c('A'), E.length) >= .9 ? 'verde' : p0(c('A'), E.length) >= .6 ? 'ambar' : 'rojo') +
+    kpiH('Lectores al día', fmt(alDia) + ' de ' + fmt(P.length), 'Aprobaron todas las que les tocan', alDia === P.length ? 'verde' : '', 'aldia') +
+    kpiH('Aprobadas', fmt(c('A')), '', 'verde', 'A') + kpiH('Reprobadas', fmt(c('R')), 'La hicieron y no alcanzan la nota', 'rojo', 'R') + kpiH('Sin hacer', fmt(c('P')), 'No la han realizado', 'ambar', 'P') +
+    kpiH('Nota promedio', prom ? prom.toFixed(1) : '—', 'Mejor nota de quienes la hicieron', 'morado') + kpiH('Intentos para aprobar', int ? int.toFixed(1) : '—', 'Promedio de quienes aprobaron', '') + '</div>';
+  h += '<div class="g3">' + tarjeta('gFoForm', 'Avance por formación', '', true) + tarjeta('gFoReg', 'Avance por región', '', true) + '</div>';
+  h += '<div class="g2">' + tarjeta('gFoNot', 'Distribución de notas', '· mejor nota de cada lector', false) + tarjeta('gFoFec', 'Aprobaciones por fecha', '', false) + '</div>';
+  h += `<div class="card"><div class="cab"><h3>% de aprobación por oficina y formación <span class="nota">· clic en una celda para ver los lectores</span></h3></div><div class="tabla-wrap" style="max-height:none"><table class="heat" id="tFoHeat"></table></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>Seguimiento por lector <span class="nota">· ${fmt(P.length)} lectores</span></h3><div class="seg" id="segFo"><button data-g="pend">Pendientes</button><button data-g="R">Con reprobadas</button><button data-g="P">Con sin hacer</button><button data-g="ok">Al día</button><button data-g="todos">Todos</button></div></div><div class="tabla-wrap"><table id="tFo"></table></div></div>`;
+  $('cont').innerHTML = h;
+  document.querySelectorAll('#cont .kpi[data-k]').forEach(k => k.onclick = () => { const x = k.dataset.k;
+    if (x === 'aldia') detalle('Lectores al día', ['Región', 'Oficina', 'Código', 'Lector', 'Aprobadas'], P.filter(p => p.a === p.t).map(p => [p.l.r, p.l.o, p.l.c, p.l.n, p.a + ' de ' + p.t]));
+    else detFo(FO_EST[x][0] + 's', E.filter(e => e.s === x)); });
+  const ES = ['A', 'R', 'P'];
+  graf('gFoForm', 'bar', { labels: FM.map(f => (f.id + ' · ' + f.t).slice(0, 42)), datasets: ES.map(s => ({ label: FO_EST[s][0], data: FM.map(f => E.filter(e => e.fm === f && e.s === s).length), backgroundColor: FO_EST[s][1], borderRadius: 3 })) }, apil(true),
+    (ds, i) => detFo(FO_EST[ES[ds]][0] + ' · ' + FM[i].t, E.filter(e => e.fm === FM[i] && e.s === ES[ds])));
+  const regs = [...new Set(E.map(e => e.l.r))].sort((a, b) => ordReg(a) - ordReg(b));
+  graf('gFoReg', 'bar', { labels: regs, datasets: ES.map(s => ({ label: FO_EST[s][0], data: regs.map(r => E.filter(e => e.l.r === r && e.s === s).length), backgroundColor: FO_EST[s][1], borderRadius: 3 })) }, apil(false),
+    (ds, i) => detFo(FO_EST[ES[ds]][0] + ' · ' + regs[i], E.filter(e => e.l.r === regs[i] && e.s === ES[ds])));
+  const B = [[0, 49], [50, 59], [60, 69], [70, 79], [80, 84], [85, 89], [90, 99], [100, 100]];
+  graf('gFoNot', 'bar', { labels: B.map(b => b[0] === b[1] ? '100' : b[0] + '–' + b[1]), datasets: [{ label: 'Lectores', data: B.map(b => hechas.filter(e => e.n >= b[0] && e.n <= b[1]).length), backgroundColor: B.map(b => b[0] >= 85 ? C.green : b[0] >= 70 ? C.amber : C.red), borderRadius: 3 }] },
+    { plugins: { legend: { display: false } } }, (ds, i) => detFo('Nota entre ' + B[i][0] + ' y ' + B[i][1], hechas.filter(e => e.n >= B[i][0] && e.n <= B[i][1])));
+  $('gFoNotN').textContent = '· verde = aprobada (85 o más, o la nota mínima de cada formación)';
+  const fe = [...new Set(apr.map(e => e.di).filter(Boolean))].sort().slice(-45);
+  graf('gFoFec', 'bar', { labels: fe.map(fC), datasets: [{ label: 'Aprobaciones', data: fe.map(f => apr.filter(e => e.di === f).length), backgroundColor: C.navy, borderRadius: 3 }] }, { plugins: { legend: { display: false } } },
+    (ds, i) => detFo('Aprobaron el ' + fB(fe[i]), apr.filter(e => e.di === fe[i])));
+  $('gFoFecN').textContent = fe.length ? '· ' + fB(fe[0]) + ' a ' + fB(fe[fe.length - 1]) : '';
+  // Mapa de calor oficina × formación
+  const ofs = oficinasSel();
+  let t = `<thead><tr><th>Región</th><th>Oficina</th>${FM.map(f => `<th title="${esc(f.t)}">${esc(f.id)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`, rg = null;
+  ofs.forEach(o => { const r = regDeOf(o), Eo = E.filter(e => e.l.o === o); if (!Eo.length) return;
+    t += `<tr><td>${rg !== r ? esc(r) : ''}</td><td class="l"><b>${esc(o)}</b></td>` + FM.map(f => { const L = Eo.filter(e => e.fm === f); if (!L.length) return '<td style="color:#A0A8B8">—</td>'; const p = p0(L.filter(e => e.s === 'A').length, L.length);
+      return `<td data-o="${esc(o)}" data-f="${esc(f.id)}" style="cursor:pointer;background:${p >= .9 ? '#D7F0E2' : p >= .6 ? '#FFEBC7' : '#FAD4D1'};color:${p >= .9 ? '#0B6B3D' : p >= .6 ? '#8A5600' : '#B3150F'}">${Math.round(p * 100)}%</td>`; }).join('') +
+      `<td>${barra(p0(Eo.filter(e => e.s === 'A').length, Eo.length))}</td></tr>`; rg = r; });
+  $('tFoHeat').innerHTML = t + '</tbody>';
+  $('tFoHeat').querySelectorAll('td[data-f]').forEach(td => td.onclick = () => detFo(td.dataset.o + ' · ' + td.dataset.f, E.filter(e => e.l.o === td.dataset.o && e.fm.id === td.dataset.f)));
+  let G = 'pend';
+  const tabla = () => { document.querySelectorAll('#segFo button').forEach(b => b.classList.toggle('on', b.dataset.g === G));
+    const L = P.filter(p => G === 'todos' || (G === 'pend' ? p.a < p.t : G === 'ok' ? p.a === p.t : p.M.some(e => e.s === G))).sort((a, b) => ordReg(a.l.r) - ordReg(b.l.r) || a.l.o.localeCompare(b.l.o) || a.a / a.t - b.a / b.t);
+    $('tFo').innerHTML = `<thead><tr><th>Región</th><th>Oficina</th><th>Código</th><th>Lector</th>${FM.map(f => `<th title="${esc(f.t)}">${esc(f.id)}</th>`).join('')}<th>Aprobadas</th></tr></thead><tbody>` +
+      L.map(p => `<tr><td>${esc(p.l.r)}</td><td>${esc(p.l.o)}</td><td>${esc(p.l.c)}</td><td class="l"><b>${esc(p.l.n)}</b></td>` + FM.map(f => { const e = p.M.find(x => x.fm === f); return e ? `<td><span class="tag ${FO_EST[e.s][2]}">${e.s === 'P' ? 'Sin hacer' : e.n + (e.i > 1 ? ' · ' + e.i + ' int.' : '')}</span></td>` : '<td style="color:#A0A8B8">No aplica</td>'; }).join('') +
+        `<td><b style="color:${colorP(p0(p.a, p.t))}">${p.a} de ${p.t}</b></td></tr>`).join('') + '</tbody>'; };
+  document.querySelectorAll('#segFo button').forEach(b => b.onclick = () => { G = b.dataset.g; tabla(); }); tabla();
+}
+function xlsFo() { const d = datos(), A = analizarFo(d);
+  return { nombre: 'Formaciones_Portal_del_Lector_' + hoyISO(), hojas: [
+    { nombre: 'Por lector', titulo: 'Formaciones · seguimiento por lector', cols: ['Región', 'Oficina', 'Código', 'Lector'].concat(A.FM.map(f => f.id + ' · ' + f.t), ['Aprobadas', 'Asignadas']),
+      filas: A.P.map(p => [p.l.r, p.l.o, p.l.c, p.l.n].concat(A.FM.map(f => { const e = p.M.find(x => x.fm === f); return e ? FO_EST[e.s][0] + (e.n != null ? ' (' + e.n + ')' : '') : 'No aplica'; }), [p.a, p.t])) },
+    { nombre: 'Detalle', titulo: 'Formaciones · detalle', cols: COL_FO, filas: A.E.map(filaFo) },
+    { nombre: 'Formaciones', titulo: 'Formaciones activas', cols: ['ID', 'Formación', 'Nota mínima', 'Fecha límite', 'Asignados', 'Aprobadas', 'Reprobadas', 'Sin hacer', '% avance'], pcts: [8],
+      filas: A.FM.map(f => { const L = A.E.filter(e => e.fm === f), a = L.filter(e => e.s === 'A').length; return [f.id, f.t, f.min, f.lim ? fB(f.lim) : '', L.length, a, L.filter(e => e.s === 'R').length, L.filter(e => e.s === 'P').length, Math.round(p0(a, L.length) * 1000) / 1000]; }) }] }; }
+function pdfFo() { const d = datos(), A = analizarFo(d), c = s => A.E.filter(e => e.s === s).length;
+  return { titulo: 'Formaciones del Portal del Lector', nombre: 'Formaciones_' + hoyISO(),
+    kpis: [['Avance', pct(p0(c('A'), A.E.length)), colorP(p0(c('A'), A.E.length))], ['Aprobadas', fmt(c('A')), C.green], ['Reprobadas', fmt(c('R')), C.red], ['Sin hacer', fmt(c('P')), C.amber], ['Lectores al día', fmt(A.P.filter(p => p.a === p.t).length) + ' de ' + fmt(A.P.length), C.navy]],
+    graficas: [['Avance por formación', 'gFoForm'], ['Avance por región', 'gFoReg'], ['Distribución de notas', 'gFoNot'], ['Aprobaciones por fecha', 'gFoFec']],
+    tablas: [{ titulo: 'Lectores pendientes (reprobadas o sin hacer)', cols: COL_FO, filas: A.E.filter(e => e.s !== 'A').sort((a, b) => ordReg(a.l.r) - ordReg(b.l.r) || a.l.o.localeCompare(b.l.o)).map(filaFo) }] }; }
+
+/* =====================================================================
+   4. INICIO DE JORNADA
+   ===================================================================== */
+const esFalso = a => /ROSTRO|SIN CÁMARA/.test(a);
+const JO_EST = { T: ['A tiempo', C.green, 't-v'], D: ['Tarde', C.amber, 't-a'], S: ['Sin marcar', C.red, 't-r'] };
+$('fDia').onchange = pintar; $('fHora').onchange = pintar;
+function joDia(d, f, lim) {
+  const M = {};
+  d.lectores.filter(l => okRO(l.r, l.o)).forEach(l => M[l.c] = { l, m: [] });
+  d.marcas.filter(m => m.f === f).forEach(m => { let e = M[m.c]; if (!e) { if (!okRO(m.r, m.o)) return; e = M[m.c] = { l: { c: m.c, n: m.n, o: m.o, r: m.r, fuera: true }, m: [] }; } e.m.push(m); });
+  return Object.values(M).map(e => {
+    e.m.sort((a, b) => (a.hs || a.h).localeCompare(b.hs || b.h)); e.f = f;
+    e.ini = e.m.find(x => x.tp === 'INICIO') || null; const ult = e.m[e.m.length - 1]; e.fin = ult && ult.tp === 'FIN' ? ult : null;
+    e.al = [].concat(...e.m.map(x => x.al || [])); e.falso = e.al.some(esFalso);
+    const co = e.m.map(x => x.co).filter(x => x != null); e.co = co.length ? Math.min(...co) : null;
+    e.est = !e.ini ? 'S' : e.ini.h > lim ? 'D' : 'T';
+    const a = e.ini ? h2min(e.ini.h) : null, b = e.fin ? h2min(e.fin.h) : null; e.hrs = a != null && b != null && b > a ? b - a : null;
+    return e; });
+}
+function analizarJo(d) {
+  const lim = $('fHora').value || '08:00';
+  const habiles = diasMes(d.mes).filter(f => dow(f) !== 0 && f <= d.hoy);
+  const POR = {}; habiles.forEach(f => POR[f] = joDia(d, f, lim).filter(e => !e.l.fuera || e.ini));
+  const TODO = [].concat(...habiles.map(f => POR[f]));
+  return { lim, habiles, POR, TODO };
+}
+const COL_JO = ['Fecha', 'Región', 'Oficina', 'Código', 'Lector', 'Estado', 'Inicio', 'Fin', 'Horas', 'Itinerario', 'Rostro', 'Ubicación', 'Alertas'];
+const filaJo = e => [fB(e.f), e.l.r, e.l.o, e.l.c, e.l.n, tg(JO_EST[e.est][0], JO_EST[e.est][2]), e.ini ? e.ini.h : '—', e.fin ? e.fin.h : (e.ini ? tg('Sin fin', 't-a') : '—'), e.hrs != null ? min2h(e.hrs) : '—',
+  e.ini ? e.ini.it : '', e.co != null ? e.co + '%' : (e.ini ? (e.ini.ro ? 'Con rostro' : 'Sin rostro') : ''), e.ini ? (e.ini.u || '') : '', e.al.length ? tg((e.falso ? '🚨 ' : '⚠ ') + e.al.join(' · '), e.falso ? 't-r' : 't-a') : ''];
+function verJo(e) {
+  const F = e.m.map(m => ({ id: m.fid, jornada: true, t: (m.tp === 'INICIO' ? 'Inicio' : 'Fin') + ' · ' + m.h + (m.it ? ' · itin. ' + m.it : '') }));
+  verFotos(F, `<b>${esc(e.l.n)} (${esc(e.l.c)}) · ${esc(e.l.o)} · ${fB(e.f)}</b> · <span class="tag ${JO_EST[e.est][2]}">${JO_EST[e.est][0]}</span><br>` +
+    `Inicio ${e.ini ? esc(e.ini.h) : '—'} · Fin ${e.fin ? esc(e.fin.h) : '—'}${e.hrs != null ? ' · ' + min2h(e.hrs) + ' h' : ''}${e.co != null ? ' · coincidencia de rostro ' + e.co + '%' : ''}` +
+    (e.ini && e.ini.u ? '<br>📍 ' + esc(e.ini.u) : '') + (e.al.length ? '<br><b style="color:#FFB4AE">' + e.al.map(esc).join('<br>') + '</b>' : ''));
+}
+const detJo = (t, L) => { const S = L.slice().sort((a, b) => (b.falso - a.falso) || ordReg(a.l.r) - ordReg(b.l.r) || a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n)); detalle(t, COL_JO, S.map(filaJo), i => verJo(S[i])); };
+let JO_GAL = 'al';
+function pintarJo(d) {
+  const ult = diasMes(d.mes).filter(f => dow(f) !== 0 && f <= d.hoy);
+  $('fDia').min = d.mes + '-01'; $('fDia').max = ult.length ? ult[ult.length - 1] : d.mes + '-01';
+  if (!$('fDia').value || $('fDia').value.slice(0, 7) !== d.mes || $('fDia').value > $('fDia').max) $('fDia').value = d.mes === d.hoy.slice(0, 7) ? d.hoy : $('fDia').max;
+  const A = analizarJo(d), { lim, habiles, POR, TODO } = A, f = $('fDia').value, D = (POR[f] || joDia(d, f, lim)).filter(e => !e.l.fuera || e.ini);
+  const ini = TODO.filter(e => e.ini), ta = ini.filter(e => e.est === 'T'), hr = TODO.filter(e => e.hrs != null);
+  const hp = ini.length ? ini.reduce((a, e) => a + h2min(e.ini.h), 0) / ini.length : null, hh = hr.length ? hr.reduce((a, e) => a + e.hrs, 0) / hr.length : null;
+  const alM = TODO.filter(e => e.al.length), faM = TODO.filter(e => e.falso);
+  let h = `<div class="card" style="padding:10px 18px"><b style="color:var(--navy)">Resumen de ${nomMes(d.mes)}</b> <span class="nota">· ${habiles.length} días hábiles hasta hoy · inicio tardío después de las ${lim}</span></div>`;
+  h += '<div class="kpis">' + kpiH('Asistencia', pct(p0(ini.length, TODO.length)), fmt(ini.length) + ' de ' + fmt(TODO.length) + ' jornadas con marca de inicio', p0(ini.length, TODO.length) >= .9 ? 'verde' : 'ambar', 'msin') +
+    kpiH('Puntualidad', pct(p0(ta.length, ini.length)), fmt(ini.length - ta.length) + ' inicios tardíos', p0(ta.length, ini.length) >= .9 ? 'verde' : 'ambar', 'mtarde') +
+    kpiH('Hora promedio de inicio', min2h(hp), 'De quienes marcaron', '') + kpiH('Horas promedio de jornada', hh != null ? min2h(hh) : '—', 'De inicio a fin (' + fmt(hr.length) + ' jornadas completas)', 'morado') +
+    kpiH('Jornadas con alerta', fmt(alM.length), 'GPS, sin señal, rostro…', alM.length ? 'ambar' : 'verde', 'mal') + kpiH('Posible falsificación', fmt(faM.length), 'Foto sin rostro o sin cámara', faM.length ? 'rojo' : 'verde', 'mfal') + '</div>';
+  h += '<div class="g2">' + tarjeta('gJoDia', 'Asistencia diaria', '· lectores por día', false) + tarjeta('gJoHora', 'Hora de inicio de labores', '· todo el mes', false) + '</div>';
+  h += '<div class="g2">' + tarjeta('gJoOf', 'Puntualidad por oficina', '· jornadas del mes', true) + tarjeta('gJoHrs', 'Horas promedio de jornada por oficina', '· de inicio a fin', true) + '</div>';
+  const dI = D.filter(e => e.ini), dT = D.filter(e => e.est === 'D'), dS = D.filter(e => e.est === 'S'), dF = D.filter(e => e.fin), dA = D.filter(e => e.al.length);
+  h += `<div class="card" style="padding:10px 18px;border-left:5px solid var(--red)"><b style="color:var(--navy)">Día ${fB(f)}</b> <span class="nota">· cambie el día en el filtro "Día" de arriba</span></div>`;
+  h += '<div class="kpis">' + kpiH('Iniciaron', fmt(dI.length) + ' de ' + fmt(D.length), pct(p0(dI.length, D.length)), p0(dI.length, D.length) >= .9 ? 'verde' : 'ambar', 'dini') + kpiH('Tarde', fmt(dT.length), 'Después de las ' + lim, dT.length ? 'ambar' : 'verde', 'dtar') +
+    kpiH('Sin marcar', fmt(dS.length), 'No marcaron inicio', dS.length ? 'rojo' : 'verde', 'dsin') + kpiH('Finalizaron', fmt(dF.length), fmt(dI.length - dF.length) + ' sin marca de fin', '', 'dfin') + kpiH('Con alerta', fmt(dA.length), fmt(D.filter(e => e.falso).length) + ' posible falsificación', dA.length ? 'rojo' : 'verde', 'dal') + '</div>';
+  h += `<div class="card"><div class="cab"><h3>📍 Mapa de marcas de inicio · ${fB(f)}</h3><div class="leyenda" style="margin:0"><span><i style="background:${C.green}"></i>A tiempo</span><span><i style="background:${C.amber}"></i>Tarde</span><span><i style="background:${C.red}"></i>Con alerta</span></div></div><div class="mapa" id="mapJo"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>📷 Fotos de la jornada · ${fB(f)} <span class="nota">· clic para ampliar (inicio y fin)</span></h3><div class="seg" id="segJo"><button data-g="al">Con alerta</button><button data-g="D">Tarde</button><button data-g="T">A tiempo</button><button data-g="todos">Todos</button></div></div><div class="galeria" id="galJo"></div></div>`;
+  h += `<div class="card"><div class="cab"><h3>Jornada del ${fB(f)} por lector <span class="nota">· clic para ver fotos</span></h3></div><div class="tabla-wrap"><table id="tJo"></table></div></div>`;
+  $('cont').innerHTML = h;
+  const K = { msin: () => detJo('Jornadas sin marca de inicio · ' + nomMes(d.mes), TODO.filter(e => e.est === 'S')), mtarde: () => detJo('Inicios tardíos · ' + nomMes(d.mes), TODO.filter(e => e.est === 'D')),
+    mal: () => detJo('Jornadas con alerta · ' + nomMes(d.mes), alM), mfal: () => detJo('Posible falsificación · ' + nomMes(d.mes), faM),
+    dini: () => detJo('Iniciaron · ' + fB(f), dI), dtar: () => detJo('Tarde · ' + fB(f), dT), dsin: () => detJo('Sin marcar · ' + fB(f), dS), dfin: () => detJo('Sin marca de fin · ' + fB(f), dI.filter(e => !e.fin)), dal: () => detJo('Con alerta · ' + fB(f), dA) };
+  document.querySelectorAll('#cont .kpi[data-k]').forEach(k => k.onclick = K[k.dataset.k]);
+  const ES = ['T', 'D', 'S'];
+  graf('gJoDia', 'bar', { labels: habiles.map(fC), datasets: ES.map(s => ({ label: JO_EST[s][0], data: habiles.map(x => POR[x].filter(e => e.est === s).length), backgroundColor: JO_EST[s][1], borderRadius: 2 })) }, apil(false),
+    (ds, i) => { $('fDia').value = habiles[i]; detJo(JO_EST[ES[ds]][0] + ' · ' + fB(habiles[i]), POR[habiles[i]].filter(e => e.est === ES[ds])); });
+  const bins = []; for (let m = 300; m < 600; m += 15) bins.push(m); const binDe = m => m < 300 ? 0 : m >= 600 ? bins.length : Math.floor((m - 300) / 15);
+  const lbl = bins.map(m => min2h(m)).concat(['10:00+']), cnt = lbl.map((_, i) => ini.filter(e => binDe(h2min(e.ini.h)) === i));
+  const limM = h2min(lim);
+  graf('gJoHora', 'bar', { labels: lbl, datasets: [{ label: 'Lectores que iniciaron', data: cnt.map(x => x.length), backgroundColor: lbl.map((_, i) => (i < bins.length ? bins[i] : 600) >= limM ? C.amber : C.green), borderRadius: 3 }] },
+    { plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => 'Entre ' + it[0].label + ' y ' + (bins[it[0].dataIndex] != null ? min2h(bins[it[0].dataIndex] + 14) : '…') } } } },
+    (ds, i) => detJo('Iniciaron entre ' + lbl[i] + ' y ' + (bins[i] != null ? min2h(bins[i] + 14) : '…'), cnt[i]));
+  $('gJoHoraN').textContent = '· naranja = después de las ' + lim;
+  const ofs = [...new Set(TODO.map(e => e.l.o))].map(o => { const L = TODO.filter(e => e.l.o === o); return { o, L, t: L.filter(e => e.est === 'T').length, p: p0(L.filter(e => e.est === 'T').length, L.length) }; }).sort((a, b) => b.p - a.p);
+  graf('gJoOf', 'bar', { labels: ofs.map(x => x.o), datasets: ES.map(s => ({ label: JO_EST[s][0], data: ofs.map(x => x.L.filter(e => e.est === s).length), backgroundColor: JO_EST[s][1], borderRadius: 2 })) },
+    Object.assign(apil(true), { plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { afterBody: it => pct(ofs[it[0].dataIndex].p) + ' a tiempo' } } } }),
+    (ds, i) => detJo(JO_EST[ES[ds]][0] + ' · ' + ofs[i].o + ' · ' + nomMes(d.mes), ofs[i].L.filter(e => e.est === ES[ds])));
+  const oh = [...new Set(hr.map(e => e.l.o))].map(o => { const L = hr.filter(e => e.l.o === o); return { o, L, m: L.reduce((a, e) => a + e.hrs, 0) / L.length }; }).sort((a, b) => b.m - a.m);
+  graf('gJoHrs', 'bar', { labels: oh.map(x => x.o), datasets: [{ label: 'Horas promedio', data: oh.map(x => Math.round(x.m)), backgroundColor: C.purple, borderRadius: 3, fmt: v => min2h(v) }] },
+    { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => min2h(c.parsed.x) + ' h promedio · ' + oh[c.dataIndex].L.length + ' jornadas' } } }, scales: { x: { grace: '10%', min: oh.length ? Math.max(0, Math.floor((Math.min(...oh.map(x => x.m)) - 60) / 60) * 60) : 0, ticks: { callback: v => min2h(v) } } } },
+    (ds, i) => detJo('Jornadas completas · ' + oh[i].o, oh[i].L));
+  // Mapa del día
+  mapa('mapJo', dI.filter(e => e.ini.g).map(e => ({ g: e.ini.g, color: e.al.length ? C.red : e.est === 'D' ? C.amber : C.green, html: `<b>${esc(e.l.n)}</b> · ${esc(e.l.o)}<br>Inicio ${esc(e.ini.h)}${e.fin ? ' · fin ' + esc(e.fin.h) : ''}${e.al.length ? '<br><b style="color:#B3150F">' + e.al.map(esc).join('<br>') + '</b>' : ''}`, ver: () => verJo(e) })));
+  // Galería
+  const galJo = () => { document.querySelectorAll('#segJo button').forEach(b => b.classList.toggle('on', b.dataset.g === JO_GAL));
+    const L = dI.filter(e => JO_GAL === 'todos' || (JO_GAL === 'al' ? e.al.length : e.est === JO_GAL)).sort((a, b) => (b.falso - a.falso) || (b.al.length - a.al.length) || a.ini.h.localeCompare(b.ini.h));
+    galeria($('galJo'), L, e => `<div class="mini">${imgDiv(e.ini.fid, true, `<span class="tag ${JO_EST[e.est][2]}">Inicio ${esc(e.ini.h)}</span>${e.co != null ? `<span class="tag ${e.co >= 70 ? 't-v' : 't-r'}">${e.co}%</span>` : ''}`)}${e.fin ? imgDiv(e.fin.fid, true, `<span class="tag t-n">Fin ${esc(e.fin.h)}</span>`) : ''}</div><div class="tx"><b>${esc(e.l.n)}</b>${esc(e.l.o)} · itin. ${esc(e.ini.it || '—')}${e.al.length ? `<br><span style="color:${e.falso ? C.red : C.amber};font-weight:700">${e.falso ? '🚨' : '⚠'} ${esc(e.al[0])}</span>` : ''}</div>`, verJo, 'Sin registros en este filtro'); };
+  document.querySelectorAll('#segJo button').forEach(b => b.onclick = () => { JO_GAL = b.dataset.g; galJo(); });
+  if (JO_GAL === 'al' && !dA.length) JO_GAL = 'todos'; galJo();
+  const S = D.slice().sort((a, b) => ({ S: 0, D: 1, T: 2 }[a.est] - { S: 0, D: 1, T: 2 }[b.est]) || ordReg(a.l.r) - ordReg(b.l.r) || a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n));
+  $('tJo').innerHTML = '<thead><tr>' + COL_JO.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' + S.map((e, i) => `<tr class="${e.ini ? 'clic' : ''}" data-i="${i}">` + filaJo(e).map((x, k) => x && x.h ? `<td>${x.h}</td>` : `<td class="${k === 4 || k === 11 ? 'l' : ''}">${esc(x)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $('tJo').querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => verJo(S[+tr.dataset.i]));
+}
+function xlsJo() { const d = datos(), A = analizarJo(d), f = $('fDia').value;
+  const ofs = [...new Set(A.TODO.map(e => e.l.o))].sort().map(o => { const L = A.TODO.filter(e => e.l.o === o), I = L.filter(e => e.ini), T = I.filter(e => e.est === 'T'), H = L.filter(e => e.hrs != null);
+    return [regDeOf(o) || (L[0] && L[0].l.r), o, L.length, I.length, Math.round(p0(I.length, L.length) * 1000) / 1000, T.length, I.length - T.length, Math.round(p0(T.length, I.length) * 1000) / 1000, H.length ? min2h(H.reduce((a, e) => a + e.hrs, 0) / H.length) : '', L.filter(e => e.al.length).length]; });
+  return { nombre: 'Inicio_de_Jornada_' + d.mes, hojas: [
+    { nombre: 'Resumen por oficina', titulo: 'Inicio de jornada · ' + nomMes(d.mes) + ' · inicio tardío después de las ' + A.lim, cols: ['Región', 'Oficina', 'Jornadas', 'Con inicio', '% asistencia', 'A tiempo', 'Tarde', '% puntualidad', 'Horas promedio', 'Con alerta'], pcts: [4, 7], filas: ofs },
+    { nombre: 'Día ' + f.slice(8, 10), titulo: 'Jornada del ' + fB(f), cols: COL_JO, filas: (A.POR[f] || []).map(filaJo) },
+    { nombre: 'Mes completo', titulo: 'Jornadas de ' + nomMes(d.mes), cols: COL_JO, filas: A.TODO.map(filaJo) },
+    { nombre: 'Alertas', titulo: 'Jornadas con alerta', cols: COL_JO, filas: A.TODO.filter(e => e.al.length).map(filaJo) }] }; }
+function pdfJo() { const d = datos(), A = analizarJo(d), f = $('fDia').value, D = A.POR[f] || [], ini = A.TODO.filter(e => e.ini), ta = ini.filter(e => e.est === 'T');
+  return { titulo: 'Inicio de Jornada', nombre: 'Inicio_de_Jornada_' + f,
+    kpis: [['Asistencia del mes', pct(p0(ini.length, A.TODO.length)), C.navy], ['Puntualidad del mes', pct(p0(ta.length, ini.length)), colorP(p0(ta.length, ini.length))], ['Iniciaron el ' + fC(f), D.filter(e => e.ini).length + ' de ' + D.length, C.green], ['Tarde el ' + fC(f), fmt(D.filter(e => e.est === 'D').length), C.amber], ['Sin marcar el ' + fC(f), fmt(D.filter(e => e.est === 'S').length), C.red], ['Alertas del mes', fmt(A.TODO.filter(e => e.al.length).length), C.red]],
+    graficas: [['Asistencia diaria', 'gJoDia'], ['Hora de inicio de labores', 'gJoHora'], ['Puntualidad por oficina', 'gJoOf'], ['Horas promedio por oficina', 'gJoHrs']],
+    tablas: [{ titulo: 'Jornada del ' + fB(f) + ' · sin marcar y tarde', cols: COL_JO, filas: D.filter(e => e.est !== 'T').map(filaJo) }, { titulo: 'Jornadas con alerta · ' + nomMes(d.mes), cols: COL_JO, filas: A.TODO.filter(e => e.al.length).map(filaJo) }] }; }
+
+/* ---------------- Inicio ---------------- */
+PIN = LSg('pin', '');
+if (PIN) entrar(PIN, true); else $('login').classList.remove('oculto');
+
+</script>
+</body>
+</html>
