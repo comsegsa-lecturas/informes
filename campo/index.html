@@ -76,6 +76,7 @@
   .barra{background:#EEF1F7;border-radius:999px;height:8px;width:90px;display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.barra i{display:block;height:100%}
   .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}.leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .pend-err{background:#FDECEA;color:#8F120C;border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:14px}
+#quienC{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#fff;font-size:13px;background:rgba(255,255,255,.12);border-radius:20px;padding:6px 8px 6px 14px}#quienC:empty{display:none}header #chip{margin-left:auto}header{gap:10px}#quienC button{border:0;border-radius:14px;background:#fff;color:#0C1F6B;font-weight:800;font-size:12px;padding:5px 10px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -168,6 +169,9 @@ function entrar(pin, silencio) {
   ocupado(true, 'Entrando…');
   api('entrar', [pin]).then(r => {
     PIN = pin; LSs('pin', pin); EST = r.estructura; $('login').classList.add('oculto'); $('app').classList.remove('oculto');
+    { const u = r.usuario, q = document.getElementById('quienC') || (() => { const d = document.createElement('div'); d.id = 'quienC'; document.querySelector('header').appendChild(d); return d; })();
+      q.innerHTML = u ? '👤 <b>' + esc(u.n) + '</b> · ' + esc(u.todo ? 'Todas las regiones' : u.regs.join(', ')) + ' <button type="button" id="bCambiarU">Cambiar usuario</button>' : '';
+      const b = document.getElementById('bCambiarU'); if (b) b.onclick = () => { LSs('pin', ''); location.reload(); }; }
     const q = new URLSearchParams(location.search).get('t'); TAB = TABS[q] ? q : (LSg('tab', 'pe') in TABS ? LSg('tab', 'pe') : 'pe');
     if (TABS[q]) $('tabs').style.display = 'none';   // abierto desde una tarjeta: solo ese tablero, sin las otras pestañas
     $('fReg').innerHTML = '<option value="">Todas</option>' + Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).map(r => `<option>${esc(r)}</option>`).join('');
