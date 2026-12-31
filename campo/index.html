@@ -169,6 +169,7 @@ function entrar(pin, silencio) {
   api('entrar', [pin]).then(r => {
     PIN = pin; LSs('pin', pin); EST = r.estructura; $('login').classList.add('oculto'); $('app').classList.remove('oculto');
     const q = new URLSearchParams(location.search).get('t'); TAB = TABS[q] ? q : (LSg('tab', 'pe') in TABS ? LSg('tab', 'pe') : 'pe');
+    if (TABS[q]) $('tabs').style.display = 'none';   // abierto desde una tarjeta: solo ese tablero, sin las otras pestañas
     $('fReg').innerHTML = '<option value="">Todas</option>' + Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).map(r => `<option>${esc(r)}</option>`).join('');
     llenarOf(); $('fMes').value = hoyISO().slice(0, 7); $('fMes').max = hoyISO().slice(0, 7);
     irTab(TAB);
