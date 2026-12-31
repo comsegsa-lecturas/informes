@@ -86,10 +86,9 @@
   <span class="chip" id="chip">—</span>
 </header>
 <div id="login" class="card oculto">
-  <div style="font-size:40px">🔒</div><h2 style="color:var(--navy);margin:6px 0">Seguimientos de campo</h2>
-  <p class="nota" style="font-size:13px">Escriba su PIN de coordinador (el mismo del Cronograma de Supervisores). Verá solo su región; Jefatura ve todas.</p>
-  <input id="pin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:20px;letter-spacing:6px;margin:8px 0 12px">
-  <button class="btn btn-navy" id="bEntrar" style="width:100%">Entrar</button>
+  <div style="font-size:40px">🧭</div><h2 style="color:var(--navy);margin:6px 0">Seguimientos de campo</h2>
+  <p class="nota" style="font-size:14px">Este tablero se abre desde el <b>Portal de Seguimientos Operativos y de Seguridad</b>, con la sesión de cada coordinador. Así cada uno ve directamente su región.</p>
+  <a class="btn btn-navy" href="https://comsegsa-lecturas.github.io/informes/" target="_top" style="width:100%;display:block;text-align:center;text-decoration:none;margin-top:12px">Ir al portal</a>
   <p id="lErr" style="color:var(--red);font-weight:600"></p>
 </div>
 <div id="app" class="oculto">
@@ -170,17 +169,15 @@ function entrar(pin, silencio) {
   api('entrar', [pin]).then(r => {
     PIN = pin; LSs('pin', pin); EST = r.estructura; $('login').classList.add('oculto'); $('app').classList.remove('oculto');
     { const u = r.usuario, q = document.getElementById('quienC') || (() => { const d = document.createElement('div'); d.id = 'quienC'; document.querySelector('header').appendChild(d); return d; })();
-      q.innerHTML = u ? '👤 <b>' + esc(u.n) + '</b> · ' + esc(u.todo ? 'Todas las regiones' : u.regs.join(', ')) + ' <button type="button" id="bCambiarU">Cambiar usuario</button>' : '';
-      const b = document.getElementById('bCambiarU'); if (b) b.onclick = () => { LSs('pin', ''); location.reload(); }; }
+      q.innerHTML = u ? '👤 <b>' + esc(u.n) + '</b> · ' + esc(u.todo ? 'Todas las regiones' : u.regs.join(', ')) + '' : ''; }
     const q = new URLSearchParams(location.search).get('t'); TAB = TABS[q] ? q : (LSg('tab', 'pe') in TABS ? LSg('tab', 'pe') : 'pe');
     if (TABS[q]) $('tabs').style.display = 'none';   // abierto desde una tarjeta: solo ese tablero, sin las otras pestañas
     $('fReg').innerHTML = '<option value="">Todas</option>' + Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).map(r => `<option>${esc(r)}</option>`).join('');
     llenarOf(); $('fMes').value = hoyISO().slice(0, 7); $('fMes').max = hoyISO().slice(0, 7);
     irTab(TAB);
-  }).catch(e => { ocupado(false); $('login').classList.remove('oculto'); if (!silencio) $('lErr').textContent = e.message; if (/PIN/.test(e.message)) LSs('pin', ''); });
+  }).catch(e => { ocupado(false); $('login').classList.remove('oculto'); if (/PIN/.test(e.message)) { LSs('pin', ''); $('lErr').textContent = 'Su sesión no es válida. Entre de nuevo desde el portal.'; } else $('lErr').textContent = e.message; });
 }
-$('bEntrar').onclick = () => { const p = $('pin').value.trim(); if (p) entrar(p); };
-$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
+
 function llenarOf() { const r = $('fReg').value, ofs = r ? EST[r] : Object.keys(EST).sort((a, b) => ordReg(a) - ordReg(b)).flatMap(k => EST[k]);
   $('fOf').innerHTML = '<option value="">Todas</option>' + ofs.map(o => `<option>${esc(o)}</option>`).join(''); }
 const regDeOf = o => Object.keys(EST).find(r => EST[r].includes(o)) || '';
@@ -773,6 +770,10 @@ function pdfJo() { const d = datos(), A = analizarJo(d), f = $('fDia').value, D 
 
 /* ---------------- Inicio ---------------- */
 PIN = LSg('pin', '');
+{ const m = location.hash.match(/[#&]s=([^&]+)/);   // sesión iniciada en el Portal de Seguimientos
+  const hoyD = new Date().toDateString();
+  if (m) { PIN = decodeURIComponent(m[1]); LSs('pin', PIN); LSs('pinT', JSON.stringify({ d: hoyD, t: Date.now() })); history.replaceState(null, '', location.pathname + location.search); }
+  else { let s = null; try { s = JSON.parse(LSg('pinT', 'null')); } catch (e) {} if (PIN && (!s || s.d !== hoyD || Date.now() - s.t > 8 * 36e5)) { PIN = ''; LSs('pin', ''); } } }   // mismo cierre automático del portal
 if (PIN) entrar(PIN, true); else $('login').classList.remove('oculto');
 
 </script>
